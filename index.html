@@ -1,0 +1,2333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Nosso Cinema — Filmes &amp; Séries</title>
+  <meta name="description" content="Catálogo visual de filmes e séries do casal: fila para ver, sorteio de noite de cinema, sugestões e histórico." />
+  <meta name="theme-color" content="#08090e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Nosso Cinema" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <style>
+    :root {
+      --bg: #08090e;
+      --bg-elevated: #11141f;
+      --bg-card: #141724;
+      --bg-card-hover: #1b1f31;
+      --bg-input: #0c0e16;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f5f6fa;
+      --text-secondary: #b7bed0;
+      --text-muted: #7b839c;
+
+      --gold: #f5c518;
+      --pass-solid: #10b981;
+      --pass-bg: rgba(16, 185, 129, 0.2);
+      --pass-text: #6ee7b7;
+      --pass-border: rgba(16, 185, 129, 0.48);
+
+      --juntos-bg: rgba(244, 114, 182, 0.15);
+      --juntos-text: #f9a8d4;
+      --juntos-border: rgba(244, 114, 182, 0.36);
+
+      --sozinho-bg: rgba(56, 189, 248, 0.14);
+      --sozinho-text: #7dd3fc;
+      --sozinho-border: rgba(56, 189, 248, 0.34);
+
+      --tantofaz-bg: rgba(167, 139, 250, 0.15);
+      --tantofaz-text: #c4b5fd;
+      --tantofaz-border: rgba(167, 139, 250, 0.34);
+
+      --alert-bg: rgba(245, 158, 11, 0.11);
+      --alert-text: #fcd34d;
+      --alert-border: rgba(245, 158, 11, 0.28);
+
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.45);
+      --shadow-hover: 0 18px 42px rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { color-scheme: dark; scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      background:
+        radial-gradient(1100px 480px at 14% -8%, rgba(16, 185, 129, 0.09), transparent 60%),
+        radial-gradient(900px 440px at 88% -8%, rgba(245, 197, 24, 0.07), transparent 58%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 92px;
+    }
+
+    /* Top App Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      background: rgba(8, 9, 14, 0.84);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top);
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+    }
+
+    .brand-text h1 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sync-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #64748b;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+    .sync-dot.live {
+      background: var(--pass-solid);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
+    }
+
+    /* Desktop Tabs */
+    .desktop-tabs {
+      display: inline-flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 3px;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover { color: #fff; }
+    .tab-btn.active {
+      background: #fff;
+      color: #090b12;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+    .tab-btn[data-tab="juntos"].active {
+      background: linear-gradient(135deg, #f472b6, #ec4899);
+      color: #190510;
+    }
+
+    .tab-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: inherit;
+    }
+    .tab-btn.active .tab-count { background: rgba(0, 0, 0, 0.14); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 650;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.25); }
+    .btn:active { transform: scale(0.96); }
+    .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: rgba(110, 231, 183, 0.45);
+      color: #031c13;
+      font-weight: 750;
+    }
+    .btn-primary:hover { background: linear-gradient(135deg, #34d399, #10b981); }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f5c518, #d99a14);
+      border-color: rgba(253, 224, 71, 0.45);
+      color: #171003;
+      font-weight: 750;
+    }
+    .btn-gold:hover { background: linear-gradient(135deg, #fde047, #eab308); }
+
+    .btn-rose {
+      background: linear-gradient(135deg, #f472b6, #db2777);
+      border-color: rgba(251, 207, 232, 0.4);
+      color: #fff;
+      font-weight: 750;
+    }
+
+    .btn-whatsapp {
+      background: #25d366;
+      border-color: rgba(134, 239, 172, 0.5);
+      color: #04210f;
+      font-weight: 750;
+    }
+    .btn-whatsapp:hover { background: #34e073; }
+
+    .btn-icon-only {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 50%;
+    }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
+    .btn-ghost { border-color: transparent; background: transparent; color: var(--text-secondary); }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+
+    /* Main Container */
+    .main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 20px 0;
+    }
+
+    /* Hero Spotlight */
+    .hero {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #10131e;
+      margin-bottom: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: -20px;
+      background-size: cover;
+      background-position: center 22%;
+      filter: blur(28px) saturate(1.25) brightness(0.36);
+      transform: scale(1.08);
+      z-index: 0;
+    }
+
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(100deg, rgba(8, 9, 14, 0.92) 0%, rgba(8, 9, 14, 0.72) 55%, rgba(8, 9, 14, 0.55) 100%);
+      z-index: 1;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 148px 1fr;
+      gap: 22px;
+      align-items: center;
+      padding: 20px 24px;
+    }
+
+    .hero-poster {
+      width: 148px;
+      aspect-ratio: 2 / 3;
+      border-radius: 13px;
+      object-fit: cover;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+    }
+
+    .hero-info {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .hero-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero-title {
+      font-size: clamp(20px, 2.5vw, 30px);
+      font-weight: 850;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      color: #fff;
+    }
+
+    .hero-why {
+      font-size: 14px;
+      color: #dce1ee;
+      max-width: 680px;
+      line-height: 1.48;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 3px;
+    }
+
+    /* Filter Bar */
+    .filter-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 280px;
+      max-width: 520px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 11px 36px 11px 39px;
+      border-radius: 13px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .search-box input::placeholder { color: var(--text-muted); }
+    .search-box input:focus {
+      border-color: var(--pass-solid);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+    }
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+    .search-clear.visible { display: inline-flex; }
+
+    .pills-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 650;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .pill:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+    .pill.active {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.36);
+      color: #fff;
+    }
+    .pill[data-vercom="Juntos"].active { background: var(--juntos-bg); border-color: var(--juntos-border); color: var(--juntos-text); }
+    .pill[data-vercom="Sozinho"].active { background: var(--sozinho-bg); border-color: var(--sozinho-border); color: var(--sozinho-text); }
+    .pill[data-vercom="Tanto faz"].active { background: var(--tantofaz-bg); border-color: var(--tantofaz-border); color: var(--tantofaz-text); }
+    .pill.pass-toggle.active { background: var(--pass-bg); border-color: var(--pass-border); color: var(--pass-text); }
+    .pill .mini-count { opacity: 0.72; font-size: 11px; }
+
+    .select-control {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 650;
+      padding: 6px 28px 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-elevated);
+      color: var(--text-secondary);
+      cursor: pointer;
+      outline: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa2b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+    }
+    .select-control::-ms-expand { display: none; }
+    .select-control:hover, .select-control:focus { border-color: var(--border-strong); color: #fff; }
+
+    .results-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--pass-solid);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
+      display: inline-block;
+      margin-right: 5px;
+    }
+
+    /* Poster Grid & Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(256px, 1fr));
+      gap: 18px;
+    }
+    .grid.compact {
+      grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      cursor: pointer;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.2);
+      background: var(--bg-card-hover);
+      box-shadow: var(--shadow-hover);
+    }
+    .card.is-watched { border-color: rgba(16, 185, 129, 0.34); }
+
+    .poster-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      background: linear-gradient(155deg, #1b1f32 0%, #0d1018 100%);
+      overflow: hidden;
+    }
+    .poster-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+    .card:hover .poster-img { transform: scale(1.035); }
+
+    .poster-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      color: var(--text-muted);
+      gap: 10px;
+    }
+    .poster-fallback svg { width: 34px; height: 34px; opacity: 0.45; }
+
+    .poster-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(8,9,14,0.72) 0%, rgba(8,9,14,0) 28%, rgba(8,9,14,0) 68%, rgba(20,23,36,0.96) 100%);
+      pointer-events: none;
+    }
+
+    .poster-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .imdb-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 800;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+    .imdb-badge.pass {
+      background: rgba(6, 78, 59, 0.88);
+      border: 1px solid rgba(52, 211, 153, 0.65);
+      color: #a7f3d0;
+    }
+    .imdb-badge.pass .star { color: #34d399; }
+    .imdb-badge.below {
+      background: rgba(24, 27, 39, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #cbd5e1;
+    }
+    .imdb-badge.below .star { color: #94a3b8; }
+
+    .top-right-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+    .status-chip {
+      font-size: 10.5px;
+      font-weight: 750;
+      letter-spacing: 0.02em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+    }
+    .status-vendo { background: rgba(234, 179, 8, 0.9); color: #171203; }
+    .status-quero { background: rgba(59, 130, 246, 0.9); color: #fff; }
+    .status-rever { background: rgba(139, 92, 246, 0.88); color: #fff; }
+    .status-sugestao { background: rgba(236, 72, 153, 0.9); color: #fff; }
+    .status-doc { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255, 255, 255, 0.24); color: #e2e8f0; }
+
+    .poster-actions {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      display: flex;
+      gap: 6px;
+      z-index: 3;
+    }
+    .icon-action {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(11, 13, 20, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .icon-action:hover { background: rgba(255, 255, 255, 0.18); color: #fff; transform: scale(1.08); }
+    .icon-action.watched-active { background: var(--pass-solid); border-color: #6ee7b7; color: #042117; }
+    .icon-action.fav-active { background: rgba(244, 63, 94, 0.92); border-color: #fda4af; color: #fff; }
+    .icon-action svg { width: 16px; height: 16px; }
+
+    .card-body {
+      padding: 13px 15px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .card-title { font-size: 16px; font-weight: 750; line-height: 1.24; letter-spacing: -0.01em; color: #fff; }
+    .card-orig { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .meta-strip { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .vercom-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .vercom-juntos { background: var(--juntos-bg); border-color: var(--juntos-border); color: var(--juntos-text); }
+    .vercom-sozinho { background: var(--sozinho-bg); border-color: var(--sozinho-border); color: var(--sozinho-text); }
+    .vercom-tantofaz { background: var(--tantofaz-bg); border-color: var(--tantofaz-border); color: var(--tantofaz-text); }
+
+    .duration-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+    }
+
+    .card-why { font-size: 13px; line-height: 1.47; color: #d6dae6; }
+    .card-alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: var(--alert-bg);
+      border: 1px solid var(--alert-border);
+      color: var(--alert-text);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+    .where-pill { display: inline-flex; align-items: center; gap: 5px; color: var(--text-muted); line-height: 1.35; }
+    .where-pill.known { color: #93c5fd; font-weight: 600; }
+    .where-pill svg { width: 13px; height: 13px; flex-shrink: 0; }
+    .couple-rating-mini { color: #fbbf24; font-weight: 750; font-size: 12px; flex-shrink: 0; }
+
+    .grid.compact .card-body { padding: 10px 11px 11px; gap: 6px; }
+    .grid.compact .card-title { font-size: 13.5px; }
+    .grid.compact .card-why, .grid.compact .card-alert, .grid.compact .card-orig { display: none; }
+
+    /* History ("Já vi") Section */
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 26px 0 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .section-heading h2 { font-size: 18px; font-weight: 800; color: #fff; }
+    .section-heading span { font-size: 12.5px; color: var(--text-muted); }
+
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+    .history-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .history-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .history-title { font-size: 15px; font-weight: 750; color: #fff; line-height: 1.25; }
+    .verdict-badge {
+      font-size: 11px;
+      font-weight: 750;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .v-amou { background: rgba(245, 197, 24, 0.2); border: 1px solid rgba(245, 197, 24, 0.45); color: #fde047; }
+    .v-gostei { background: var(--pass-bg); border: 1px solid var(--pass-border); color: var(--pass-text); }
+    .v-ressalvas { background: var(--alert-bg); border: 1px solid var(--alert-border); color: var(--alert-text); }
+    .v-visto { background: rgba(148, 163, 184, 0.14); border: 1px solid rgba(148, 163, 184, 0.28); color: #cbd5e1; }
+    .v-nao { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.3); color: #fca5a5; }
+    .history-obs { font-size: 12.5px; color: var(--text-secondary); line-height: 1.42; }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 56px 20px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.015);
+      max-width: 500px;
+      margin: 24px auto;
+    }
+    .empty-state h3 { font-size: 17px; margin-bottom: 6px; }
+    .empty-state p { font-size: 13.5px; color: var(--text-muted); margin-bottom: 16px; }
+
+    /* Mobile Bottom Navigation */
+    .bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(11, 13, 21, 0.92);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-top: 1px solid var(--border-strong);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    }
+    .bottom-nav-inner {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .bnav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 2px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .bnav-btn svg { width: 20px; height: 20px; }
+    .bnav-btn.active { color: #fff; background: rgba(255, 255, 255, 0.08); }
+    .bnav-btn[data-tab="juntos"].active { color: var(--juntos-text); background: var(--juntos-bg); }
+    .bnav-btn.bnav-dice { color: var(--gold); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(4, 5, 10, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 780px;
+      background: #121521;
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.8);
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 5;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(11, 13, 20, 0.84);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close:hover { background: rgba(255, 255, 255, 0.16); }
+
+    .detail-layout {
+      position: relative;
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      overflow-y: auto;
+    }
+    .detail-poster-col {
+      background: #0b0d14;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      align-items: center;
+      border-right: 1px solid var(--border);
+    }
+    .detail-poster-col img {
+      width: 100%;
+      border-radius: 12px;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+    .detail-info-col {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .detail-title { font-size: 23px; font-weight: 850; line-height: 1.18; padding-right: 34px; }
+    .detail-subtitle { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+    .detail-label {
+      font-size: 11px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .couple-box {
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .couple-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .stars-input { display: inline-flex; gap: 3px; }
+    .star-btn { background: none; border: none; font-size: 23px; cursor: pointer; color: #3d4457; padding: 0 2px; transition: transform 0.12s ease; }
+    .star-btn:hover { transform: scale(1.16); }
+    .star-btn.lit { color: #fbbf24; }
+
+    .field-input, .field-textarea, .field-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    .field-input:focus, .field-textarea:focus, .field-select:focus { border-color: var(--pass-solid); }
+    .field-textarea { resize: vertical; min-height: 68px; }
+
+    /* Roulette Bar */
+    .roulette-bar {
+      background: linear-gradient(135deg, rgba(245, 197, 24, 0.14), rgba(16, 185, 129, 0.12));
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .roulette-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-right: 34px; }
+    .roulette-top strong { color: #fde047; font-size: 14px; }
+    .roulette-filters { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .form-modal-inner {
+      position: relative;
+      padding: 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .form-field { display: flex; flex-direction: column; gap: 5px; }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-field label { font-size: 12px; font-weight: 650; color: var(--text-secondary); }
+
+    .info-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .info-box strong { color: #fff; }
+    .info-box code {
+      background: rgba(255,255,255,0.08);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 11.5px;
+      color: #a7f3d0;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1f2437;
+      border: 1px solid var(--border-strong);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 650;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.24s ease;
+      z-index: 200;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Mobile Responsive */
+    @media (max-width: 860px) {
+      .desktop-tabs { display: none; }
+      .bottom-nav { display: block; }
+      .header-inner { padding: 10px 14px; }
+      .hide-mobile { display: none !important; }
+      .main { padding: 14px 14px 0; }
+      .hero-content { grid-template-columns: 102px 1fr; gap: 14px; padding: 15px; }
+      .hero-poster { width: 102px; }
+      .hero-why { font-size: 13px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+      .grid { grid-template-columns: 1fr; gap: 14px; }
+      .grid.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .detail-layout { grid-template-columns: 1fr; }
+      .detail-poster-col { border-right: none; border-bottom: 1px solid var(--border); padding: 16px; }
+      .detail-poster-col img { max-width: 185px; }
+      .detail-info-col { padding: 18px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .modal-backdrop { align-items: flex-end; padding: 0; }
+      .modal { border-radius: 22px 22px 0 0; max-height: 92vh; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <img class="brand-logo" src="icons/icon-192.png" alt="" />
+        <div class="brand-text">
+          <h1>Nosso Cinema</h1>
+          <div class="brand-sub" id="headerStats">Carregando...</div>
+        </div>
+      </div>
+
+      <nav class="desktop-tabs" role="tablist" aria-label="Navegação principal">
+        <button class="tab-btn active" data-tab="movies" type="button">Filmes <span class="tab-count" id="dCountMovies">0</span></button>
+        <button class="tab-btn" data-tab="series" type="button">Séries <span class="tab-count" id="dCountSeries">0</span></button>
+        <button class="tab-btn" data-tab="juntos" type="button">♥ Juntos <span class="tab-count" id="dCountJuntos">0</span></button>
+        <button class="tab-btn" data-tab="watched" type="button">Já vimos <span class="tab-count" id="dCountWatched">0</span></button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="btn btn-primary btn-sm" id="btnInstallApp" type="button" style="display:none;">Instalar app</button>
+        <button class="btn btn-gold btn-sm hide-mobile" id="btnRouletteTop" type="button">🎲 O que ver hoje?</button>
+        <button class="btn btn-rose btn-sm" id="btnSuggest" type="button">+ Sugerir</button>
+        <button class="btn btn-icon-only" id="btnSettings" type="button" title="Sincronização, backup e app" aria-label="Configurações">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- Hero Spotlight -->
+    <section class="hero" id="heroSpotlight" style="display:none;">
+      <div class="hero-bg" id="heroBg"></div>
+      <div class="hero-scrim"></div>
+      <div class="hero-content">
+        <img class="hero-poster" id="heroPoster" src="" alt="" />
+        <div class="hero-info">
+          <div class="hero-kicker" id="heroKicker">★ Destaque da fila</div>
+          <h2 class="hero-title" id="heroTitle"></h2>
+          <div class="meta-strip" id="heroBadges"></div>
+          <p class="hero-why" id="heroWhy"></p>
+          <div class="hero-actions">
+            <button class="btn btn-primary btn-sm" id="heroOpenBtn" type="button">Ver detalhes</button>
+            <button class="btn btn-sm" id="heroNextBtn" type="button">Outro destaque ↻</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search & Filters -->
+    <section class="filter-panel" aria-label="Busca e filtros">
+      <div class="search-row">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="searchInput" placeholder="Buscar por título, original, elenco ou tema..." autocomplete="off" />
+          <button class="search-clear" id="searchClear" type="button" aria-label="Limpar busca">×</button>
+        </div>
+      </div>
+
+      <div class="pills-row" id="queueFiltersBar">
+        <div class="filter-group" id="verComFilters">
+          <button class="pill active" data-vercom="Todos" type="button">Todos <span class="mini-count" data-vc-count="Todos"></span></button>
+          <button class="pill" data-vercom="Juntos" type="button">♥ Juntos <span class="mini-count" data-vc-count="Juntos"></span></button>
+          <button class="pill" data-vercom="Sozinho" type="button">Sozinho <span class="mini-count" data-vc-count="Sozinho"></span></button>
+          <button class="pill" data-vercom="Tanto faz" type="button">Tanto faz <span class="mini-count" data-vc-count="Tanto faz"></span></button>
+        </div>
+
+        <div class="filter-group">
+          <button class="pill pass-toggle" id="btnOnlyPass" type="button">✓ Só passa no corte</button>
+          <button class="pill" id="btnOnlyFav" type="button">♥ Favoritos</button>
+          <select class="select-control" id="statusFilter" aria-label="Status">
+            <option value="Todos">Status: Todos</option>
+            <option value="Vendo">Vendo</option>
+            <option value="Quero ver">Quero ver</option>
+            <option value="Rever / 2ª chance">Rever / 2ª chance</option>
+            <option value="Candidato">Candidato</option>
+            <option value="Sugestão">Sugestões</option>
+          </select>
+          <select class="select-control" id="sortSelect" aria-label="Ordenar">
+            <option value="order">Ordem da lista</option>
+            <option value="imdb_desc">Maior IMDb</option>
+            <option value="imdb_asc">Menor IMDb</option>
+            <option value="title_asc">Título (A–Z)</option>
+            <option value="year_desc">Mais recentes</option>
+          </select>
+          <button class="pill" id="btnViewMode" type="button">Compacta</button>
+        </div>
+      </div>
+
+      <div class="pills-row" id="historyFiltersBar" style="display:none;">
+        <div class="filter-group" id="verdictFilters">
+          <button class="pill active" data-verdict="Todos" type="button">Todos os vereditos</button>
+          <button class="pill" data-verdict="Amou" type="button">★ Amou</button>
+          <button class="pill" data-verdict="Gostei" type="button">✓ Gostei</button>
+          <button class="pill" data-verdict="Com ressalvas" type="button">Com ressalvas</button>
+          <button class="pill" data-verdict="Visto (sem opinião)" type="button">Visto</button>
+          <button class="pill" data-verdict="Outros" type="button">Não gostei / Abandonei</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="results-meta" id="resultsMeta">
+      <div id="resultsSummary"></div>
+      <div><span class="legend-dot"></span>Verde = passa no corte (Filme ≥ 7,0 · Série ≥ 8,0)</div>
+    </div>
+
+    <div class="grid" id="catalogGrid"></div>
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <h3 id="emptyTitle">Nenhum título encontrado</h3>
+      <p id="emptyDesc">Tente ajustar a busca ou limpar os filtros ativos.</p>
+      <button class="btn btn-primary btn-sm" id="btnResetFilters" type="button">Limpar filtros</button>
+    </div>
+
+    <!-- History Archive (shown inside "Já vimos" tab) -->
+    <section id="historySection" style="display:none;">
+      <div class="section-heading">
+        <h2>Histórico da planilha ("Já vi")</h2>
+        <span id="historyCountLabel">60 títulos</span>
+      </div>
+      <div class="history-grid" id="historyGrid"></div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Menu inferior">
+    <div class="bottom-nav-inner">
+      <button class="bnav-btn active" data-tab="movies" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/><line x1="2" y1="9" x2="7" y2="9"/><line x1="2" y1="15" x2="7" y2="15"/><line x1="17" y1="9" x2="22" y2="9"/><line x1="17" y1="15" x2="22" y2="15"/></svg>
+        Filmes
+      </button>
+      <button class="bnav-btn" data-tab="series" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>
+        Séries
+      </button>
+      <button class="bnav-btn" data-tab="juntos" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        Juntos
+      </button>
+      <button class="bnav-btn bnav-dice" id="btnRouletteMobile" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>
+        Sortear
+      </button>
+      <button class="bnav-btn" data-tab="watched" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        Já vimos
+      </button>
+    </div>
+  </nav>
+
+  <!-- Detail / Roulette Modal -->
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal">
+      <div class="roulette-bar" id="rouletteBar" style="display:none;">
+        <div class="roulette-top">
+          <strong>🎲 Noite de Cinema — Sorteio</strong>
+          <button class="btn btn-gold btn-sm" id="btnReroll" type="button">Sortear outro 🎲</button>
+        </div>
+        <div class="roulette-filters">
+          <button class="pill active" data-r-vc="Juntos" type="button">♥ Juntos</button>
+          <button class="pill" data-r-vc="Juntos+Tanto" type="button">Juntos + Tanto faz</button>
+          <button class="pill" data-r-vc="Todos" type="button">Qualquer</button>
+          <button class="pill active" data-r-cat="all" type="button">Filmes e Séries</button>
+          <button class="pill" data-r-cat="movies" type="button">Só Filmes</button>
+          <button class="pill" data-r-cat="series" type="button">Só Séries</button>
+          <button class="pill pass-toggle active" id="rOnlyPass" type="button">✓ Passa no corte</button>
+        </div>
+      </div>
+
+      <div class="detail-layout">
+        <button class="modal-close" id="closeDetailModal" type="button" aria-label="Fechar">×</button>
+        <div class="detail-poster-col">
+          <img id="detailPoster" src="" alt="" />
+          <a id="detailImdbLink" class="btn btn-sm" href="#" target="_blank" rel="noopener noreferrer" style="width:100%;">Abrir no IMDb ↗</a>
+        </div>
+        <div class="detail-info-col">
+          <div>
+            <h2 class="detail-title" id="detailTitle"></h2>
+            <div class="detail-subtitle" id="detailSubtitle"></div>
+          </div>
+
+          <div class="meta-strip" id="detailBadges"></div>
+
+          <div>
+            <div class="detail-label">Por que combina</div>
+            <p class="card-why" id="detailWhy" style="font-size:14px;"></p>
+          </div>
+
+          <div id="detailAlertWrap" style="display:none;">
+            <div class="detail-label">Alerta / Observação</div>
+            <div class="card-alert" id="detailAlert"></div>
+          </div>
+
+          <div id="detailCastWrap" style="display:none;">
+            <div class="detail-label">Elenco / Referência</div>
+            <p style="font-size:13px; color:var(--text-secondary);" id="detailCast"></p>
+          </div>
+
+          <div class="couple-box">
+            <div class="couple-row">
+              <strong style="font-size:13px;">Controle do Casal</strong>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-sm" id="detailToggleFav" type="button">♡ Favoritar</button>
+                <button class="btn btn-sm" id="detailToggleWatched" type="button">✓ Assistido</button>
+              </div>
+            </div>
+
+            <div class="couple-row">
+              <div>
+                <div class="detail-label">Nossa nota</div>
+                <div class="stars-input" id="detailStars"></div>
+              </div>
+              <div style="min-width:155px; flex:1; max-width:220px;">
+                <div class="detail-label">Ver com</div>
+                <select class="field-select" id="detailVerComEdit">
+                  <option value="Juntos">Juntos</option>
+                  <option value="Sozinho">Sozinho</option>
+                  <option value="Tanto faz">Tanto faz</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <div class="detail-label">Onde ver</div>
+              <input type="text" class="field-input" id="detailOndeVerEdit" placeholder="Ex.: Max, Prime Video, Netflix..." />
+            </div>
+
+            <div>
+              <div class="detail-label">Anotações do casal</div>
+              <textarea class="field-textarea" id="detailNoteEdit" placeholder="O que acharam, em qual episódio pararam..."></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Suggest Title Modal -->
+  <div class="modal-backdrop" id="suggestModal" role="dialog" aria-modal="true" aria-labelledby="suggestModalTitle">
+    <div class="modal" style="max-width:540px;">
+      <div class="form-modal-inner">
+        <button class="modal-close" id="closeSuggestModal" type="button" aria-label="Fechar">×</button>
+        <h2 id="suggestModalTitle" style="font-size:20px; font-weight:850;">✨ Sugerir filme ou série</h2>
+        <p style="font-size:13px; color:var(--text-muted); margin-top:-6px;" id="suggestModeHint">
+          Adicione uma sugestão à lista! Você também pode enviar direto no WhatsApp com 1 toque.
+        </p>
+        <form id="suggestForm" class="form-grid">
+          <div class="form-field full">
+            <label for="fTitle">Nome do filme ou série *</label>
+            <input id="fTitle" class="field-input" required placeholder="Ex.: Ruptura (Severance)" />
+          </div>
+          <div class="form-field">
+            <label for="fCategory">Tipo</label>
+            <select id="fCategory" class="field-select">
+              <option value="movies">Filme</option>
+              <option value="series">Série</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="fVerCom">Ver com</label>
+            <select id="fVerCom" class="field-select">
+              <option value="Juntos">Juntos ♥</option>
+              <option value="Tanto faz">Tanto faz</option>
+              <option value="Sozinho">Sozinho</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="fWho">Quem sugeriu?</label>
+            <select id="fWho" class="field-select">
+              <option value="Ela">Ela</option>
+              <option value="Ele">Ele</option>
+              <option value="Casal">Nós dois</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="fImdb">Nota IMDb (opcional)</label>
+            <input id="fImdb" class="field-input" type="number" step="0.1" min="0" max="10" placeholder="Ex.: 8.4" />
+          </div>
+          <div class="form-field full">
+            <label for="fOndeVer">Onde ver (opcional)</label>
+            <input id="fOndeVer" class="field-input" placeholder="Ex.: Apple TV+, Max, Netflix..." />
+          </div>
+          <div class="form-field full">
+            <label for="fWhy">Por que quer ver / comentário (opcional)</label>
+            <textarea id="fWhy" class="field-textarea" placeholder="Ex.: Vi o trailer e parece super nossa cara..."></textarea>
+          </div>
+          <div class="form-field full" style="flex-direction:row; justify-content:flex-end; gap:8px; margin-top:4px; flex-wrap:wrap;">
+            <button type="button" class="btn" id="cancelSuggestModal">Cancelar</button>
+            <button type="submit" class="btn btn-primary" id="btnSubmitSuggest">Salvar sugestão</button>
+          </div>
+        </form>
+
+        <div id="suggestSuccessBox" style="display:none; flex-direction:column; gap:12px;">
+          <div class="info-box" style="border-color: var(--pass-border); background: rgba(16,185,129,0.1);">
+            <strong id="suggestSuccessTitle">Sugestão salva!</strong>
+            <div id="suggestSuccessDesc" style="margin-top:4px;"></div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a id="btnSendWhatsApp" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener noreferrer" style="flex:1;">Enviar no WhatsApp</a>
+            <button type="button" class="btn" id="btnSuggestAnother">Sugerir outro</button>
+            <button type="button" class="btn btn-primary" id="btnCloseAfterSuggest">Fechar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings / Sync / Install Modal -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal" style="max-width:540px;">
+      <div class="form-modal-inner">
+        <button class="modal-close" id="closeSettingsModal" type="button" aria-label="Fechar">×</button>
+        <h2 id="settingsModalTitle" style="font-size:20px; font-weight:850;">⚙️ App, Sincronização &amp; Backup</h2>
+
+        <div class="info-box">
+          <strong>📱 Instalar como App no celular:</strong><br/>
+          • <strong>iPhone (Safari):</strong> toque em <em>Compartilhar (↑)</em> → <em>Adicionar à Tela de Início</em>.<br/>
+          • <strong>Android (Chrome):</strong> toque nos <em>3 pontinhos</em> → <em>Instalar aplicativo</em>.<br/>
+          • <strong>PC (Chrome/Edge):</strong> clique no ícone de instalação na barra de endereço.
+        </div>
+
+        <div class="info-box">
+          <strong>☁️ Sincronização em tempo real com Google Sheets (opcional, 100% grátis):</strong><br/>
+          Cole abaixo a URL do seu <strong>Google Apps Script</strong> (arquivo <code>apps-script.gs</code>) para que sugestões, favoritos, notas e assistidos fiquem sincronizados nos dois celulares e na planilha!
+          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+            <input type="url" id="syncUrlInput" class="field-input" style="flex:1; min-width:200px;" placeholder="https://script.google.com/macros/s/.../exec" />
+            <button class="btn btn-primary btn-sm" id="btnSaveSyncUrl" type="button">Conectar</button>
+          </div>
+          <div id="syncConnectedActions" style="display:none; gap:8px; margin-top:8px; flex-wrap:wrap;">
+            <button class="btn btn-sm" id="btnSyncNow" type="button">↻ Sincronizar agora</button>
+            <button class="btn btn-sm" id="btnCopyShareSyncLink" type="button">🔗 Copiar link sincronizado p/ ela</button>
+            <button class="btn btn-ghost btn-sm" id="btnDisconnectSync" type="button" style="color:#fca5a5;">Desconectar</button>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button class="btn" id="btnExportJson" type="button">Exportar backup (.json)</button>
+          <label class="btn" style="cursor:pointer;">
+            Importar backup (.json)
+            <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
+          </label>
+          <button class="btn btn-ghost" id="btnResetStorage" type="button" style="color:#fca5a5;">Limpar alterações locais</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const BASE_CATALOG = [{"id": "sheet-1", "order": 1, "title": "Memórias de um Assassino", "originalTitle": "Memories of Murder", "year": 2003, "cast": "Song Kang-ho, Kim Sang-kyung", "imdbId": "tt0353969", "category": "movies", "tipoRaw": "Filme", "isDoc": false, "status": "Quero ver", "verCom": "Tanto faz", "imdb": 8.1, "imdbDisplay": "8.1", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Policial sul-coreano do diretor de Parasita (2003); parente de Zodiac", "duracao": "2h11", "alerta": "Pode ser o filme que ficou na lista mental", "poster": "posters/memorias-de-um-assassino.jpg"}, {"id": "sheet-2", "order": 2, "title": "Boardwalk Empire", "originalTitle": "Boardwalk Empire", "year": 2010, "cast": "Steve Buscemi, Kelly Macdonald", "imdbId": "tt0979432", "category": "series", "tipoRaw": "Série", "isDoc": false, "status": "Quero ver", "verCom": "Sozinho", "imdb": 8.4, "imdbDisplay": "8.4", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Máfia e política na Atlantic City da Lei Seca", "duracao": "5 temporadas", "alerta": "Viu poucos episódios; começaria de novo. Violência e compromisso longo", "poster": "posters/boardwalk-empire.jpg"}, {"id": "sheet-3", "order": 3, "title": "Tokyo Vice", "originalTitle": "Tokyo Vice", "year": 2022, "cast": "Ansel Elgort, Ken Watanabe", "imdbId": "tt2887954", "category": "series", "tipoRaw": "Série", "isDoc": false, "status": "Vendo", "verCom": "Juntos", "imdb": 8.1, "imdbDisplay": "8.1", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Jornalista americano e a yakuza em Tóquio; Michael Mann dirigiu o piloto", "duracao": "2 temporadas", "alerta": "Viram a 1ª temporada juntos; falta a 2ª. Violência de yakuza", "poster": "posters/tokyo-vice.jpg"}, {"id": "sheet-4", "order": 4, "title": "Deutschland 83", "originalTitle": "Deutschland 83", "year": 2015, "cast": "Jonas Nay, Maria Schrader", "imdbId": "tt4445154", "category": "series", "tipoRaw": "Série", "isDoc": false, "status": "Candidato", "verCom": "Tanto faz", "imdb": 8.0, "imdbDisplay": "8.0", "passaCorte": true, "ondeVer": "Sem streaming no Brasil; provavelmente só Stremio", "porQueCombina": "Espionagem da Guerra Fria na Alemanha Oriental; primo de A Vida dos Outros, em ritmo leve", "duracao": "8 episódios (T1)", "alerta": "Violência moderada", "poster": "posters/deutschland-83.jpg"}, {"id": "sheet-5", "order": 5, "title": "Adeus, Lênin!", "originalTitle": "Good Bye Lenin!", "year": 2003, "cast": "Daniel Brühl, Katrin Sass", "imdbId": "tt0301357", "category": "movies", "tipoRaw": "Filme", "isDoc": false, "status": "Rever / 2ª chance", "verCom": "Juntos", "imdb": 7.7, "imdbDisplay": "7.7", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Comédia dramática sobre a queda do Muro de Berlim", "duracao": "~2h", "alerta": "", "poster": "posters/adeus-lenin.jpg"}, {"id": "sheet-6", "order": 6, "title": "Andor", "originalTitle": "Andor", "year": 2022, "cast": "Diego Luna, Denise Gough", "imdbId": "tt9253284", "category": "series", "tipoRaw": "Série", "isDoc": false, "status": "Rever / 2ª chance", "verCom": "Tanto faz", "imdb": 8.4, "imdbDisplay": "8.4", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Espionagem política no universo Star Wars; funciona em arcos de 3 episódios", "duracao": "2 temporadas", "alerta": "Dica: pular para o arco de Aldhani (ep. 4–6)", "poster": "posters/andor.jpg"}, {"id": "sheet-7", "order": 7, "title": "Mr. Robot", "originalTitle": "Mr. Robot", "year": 2015, "cast": "Rami Malek, Christian Slater", "imdbId": "tt4158110", "category": "series", "tipoRaw": "Série", "isDoc": false, "status": "Rever / 2ª chance", "verCom": "Sozinho", "imdb": 8.5, "imdbDisplay": "8.5", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Thriller de hacking cerebral, com visual autoral", "duracao": "4 temporadas", "alerta": "Viu só partes; não quer rever nem começar do meio sem lembrar", "poster": "posters/mr-robot.jpg"}, {"id": "sheet-8", "order": 8, "title": "Borgen", "originalTitle": "Borgen", "year": 2010, "cast": "Sidse Babett Knudsen, Birgitte Hjort Sørensen", "imdbId": "tt1526318", "category": "series", "tipoRaw": "Série", "isDoc": false, "status": "Rever / 2ª chance", "verCom": "Juntos", "imdb": 8.4, "imdbDisplay": "8.4", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Drama político dinamarquês sobre uma primeira-ministra; sem violência", "duracao": "4 temporadas", "alerta": "Começaram e pararam antes de terminar a 1ª temporada; legendada", "poster": "posters/borgen.jpg"}, {"id": "sheet-9", "order": 9, "title": "Uma Batalha Após a Outra", "originalTitle": "One Battle After Another", "year": 2025, "cast": "Leonardo DiCaprio, Sean Penn", "imdbId": "tt30144839", "category": "movies", "tipoRaw": "Filme", "isDoc": false, "status": "Candidato", "verCom": "Tanto faz", "imdb": 7.8, "imdbDisplay": "7.8", "passaCorte": true, "ondeVer": "HBO Max (conferir)", "porQueCombina": "Paul Thomas Anderson, filmado em VistaVision; thriller caótico e engraçado", "duracao": "~2h42", "alerta": "Tem violência; checar se vale juntos", "poster": "posters/uma-batalha-apos-a-outra.jpg"}, {"id": "sheet-10", "order": 10, "title": "A Conversação", "originalTitle": "The Conversation", "year": 1974, "cast": "Gene Hackman, John Cazale", "imdbId": "tt0071360", "category": "movies", "tipoRaw": "Filme", "isDoc": false, "status": "Candidato", "verCom": "Sozinho", "imdb": 7.7, "imdbDisplay": "7.7", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Vigilância e paranoia, com o som como protagonista (Coppola, 1974)", "duracao": "1h53", "alerta": "Ritmo lento", "poster": "posters/a-conversacao.jpg"}, {"id": "sheet-11", "order": 11, "title": "Salgado: O Sal da Terra", "originalTitle": "The Salt of the Earth", "year": 2014, "cast": "Sebastião Salgado, Wim Wenders", "imdbId": "tt3674140", "category": "movies", "tipoRaw": "Filme", "isDoc": false, "status": "Candidato", "verCom": "Tanto faz", "imdb": 8.4, "imdbDisplay": "8.4", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Wim Wenders sobre o fotógrafo Sebastião Salgado; lindo na OLED", "duracao": "1h50", "alerta": "Algumas cenas pesadas (fome, guerra)", "poster": "posters/salgado-o-sal-da-terra.jpg"}, {"id": "sheet-12", "order": 12, "title": "Janela Indiscreta", "originalTitle": "Rear Window", "year": 1954, "cast": "James Stewart, Grace Kelly", "imdbId": "tt0047396", "category": "movies", "tipoRaw": "Filme", "isDoc": false, "status": "Candidato", "verCom": "Juntos", "imdb": 8.5, "imdbDisplay": "8.5", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Protagonista fotógrafo; marco técnico do suspense (Hitchcock, 1954)", "duracao": "1h52", "alerta": "", "poster": "posters/janela-indiscreta.jpg"}, {"id": "sheet-13", "order": 13, "title": "Blow-Up", "originalTitle": "Blow-Up", "year": 1966, "cast": "David Hemmings, Vanessa Redgrave", "imdbId": "tt0060176", "category": "movies", "tipoRaw": "Filme", "isDoc": false, "status": "Candidato", "verCom": "Sozinho", "imdb": 7.5, "imdbDisplay": "7.5", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Fotógrafo, mistério e Londres dos anos 60 (Antonioni, 1966)", "duracao": "1h51", "alerta": "Ritmo lento, final ambíguo", "poster": "posters/blow-up.jpg"}, {"id": "sheet-14", "order": 14, "title": "O Terceiro Homem", "originalTitle": "The Third Man", "year": 1949, "cast": "Orson Welles, Joseph Cotten", "imdbId": "tt0041959", "category": "movies", "tipoRaw": "Filme", "isDoc": false, "status": "Candidato", "verCom": "Tanto faz", "imdb": 8.1, "imdbDisplay": "8.1", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Noir clássico com fotografia marcante em preto e branco (1949)", "duracao": "1h44", "alerta": "", "poster": "posters/o-terceiro-homem.jpg"}, {"id": "sheet-15", "order": 15, "title": "Michael Clayton", "originalTitle": "Michael Clayton", "year": 2007, "cast": "George Clooney, Tilda Swinton", "imdbId": "tt0465538", "category": "movies", "tipoRaw": "Filme", "isDoc": false, "status": "Candidato", "verCom": "Tanto faz", "imdb": 7.2, "imdbDisplay": "7.2", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Thriller jurídico adulto e seco, sem drama de casal (2007)", "duracao": "1h59", "alerta": "", "poster": "posters/michael-clayton.jpg"}, {"id": "sheet-16", "order": 16, "title": "Fawlty Towers", "originalTitle": "Fawlty Towers", "year": 1975, "cast": "John Cleese, Prunella Scales", "imdbId": "tt0072500", "category": "series", "tipoRaw": "Série", "isDoc": false, "status": "Candidato", "verCom": "Juntos", "imdb": 8.8, "imdbDisplay": "8.8", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Sitcom britânica clássica, base de muita comédia que veio depois", "duracao": "12 episódios", "alerta": "", "poster": "posters/fawlty-towers.jpg"}, {"id": "sheet-17", "order": 17, "title": "Peep Show", "originalTitle": "Peep Show", "year": 2003, "cast": "David Mitchell, Robert Webb", "imdbId": "tt0387764", "category": "series", "tipoRaw": "Série", "isDoc": false, "status": "Candidato", "verCom": "Sozinho", "imdb": 8.6, "imdbDisplay": "8.6", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Humor de constrangimento em primeira pessoa, nível Curb", "duracao": "9 temporadas, ~25 min/ep", "alerta": "Humor ácido; pode não agradar a todos", "poster": "posters/peep-show.jpg"}, {"id": "sheet-18", "order": 18, "title": "Nathan for You", "originalTitle": "Nathan for You", "year": 2013, "cast": "Nathan Fielder, Anthony Filosa", "imdbId": "tt2297757", "category": "series", "tipoRaw": "Série", "isDoc": false, "status": "Candidato", "verCom": "Sozinho", "imdb": 8.5, "imdbDisplay": "8.5", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Humor de constrangimento ao estilo Curb, em formato real e absurdo", "duracao": "4 temporadas, ~22 min/ep", "alerta": "Já tentaram juntos e ela achou absurdo demais", "poster": "posters/nathan-for-you.jpg"}, {"id": "sheet-19", "order": 19, "title": "Black Mirror", "originalTitle": "Black Mirror", "year": 2011, "cast": "Anjana Vasan, Cristin Milioti", "imdbId": "tt2085059", "category": "series", "tipoRaw": "Série", "isDoc": false, "status": "Candidato", "verCom": "Tanto faz", "imdb": 8.7, "imdbDisplay": "8.7", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Episódios fechados de ficção científica; bom para atenção curta", "duracao": "Episódios independentes", "alerta": "Alguns são pesados; escolher por episódio", "poster": "posters/black-mirror.jpg"}, {"id": "sheet-20", "order": 20, "title": "A Chegada (Arrival)", "originalTitle": "Arrival", "year": 2016, "cast": "Amy Adams, Jeremy Renner", "imdbId": "tt2543164", "category": "movies", "tipoRaw": "Filme", "isDoc": false, "status": "Candidato", "verCom": "Juntos", "imdb": 7.9, "imdbDisplay": "7.9", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Ficção científica cerebral do diretor de Prisoners, Sicario e Blade Runner 2049", "duracao": "1h56", "alerta": "Emocional; pode chorar", "poster": "posters/a-chegada-arrival.jpg"}, {"id": "sheet-21", "order": 21, "title": "1917", "originalTitle": "1917", "year": 2019, "cast": "Dean-Charles Chapman, George MacKay", "imdbId": "tt8579674", "category": "movies", "tipoRaw": "Filme", "isDoc": false, "status": "Candidato", "verCom": "Tanto faz", "imdb": 8.2, "imdbDisplay": "8.2", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Guerra filmada como um único plano-sequência; demo de som", "duracao": "1h59", "alerta": "Tensão alta e violência de guerra", "poster": "posters/1917.jpg"}, {"id": "sheet-22", "order": 22, "title": "Zona de Interesse", "originalTitle": "The Zone of Interest", "year": 2023, "cast": "Christian Friedel, Sandra Hüller", "imdbId": "tt7160372", "category": "movies", "tipoRaw": "Filme", "isDoc": false, "status": "Candidato", "verCom": "Sozinho", "imdb": 7.3, "imdbDisplay": "7.3", "passaCorte": true, "ondeVer": "Prime Video ou Diamond Films+ (conferir)", "porQueCombina": "Marco do design de som; o Holocausto visto à distância", "duracao": "1h45", "alerta": "Tema pesadíssimo, sem violência explícita", "poster": "posters/zona-de-interesse.jpg"}, {"id": "sheet-23", "order": 23, "title": "Citizenfour", "originalTitle": "Citizenfour", "year": 2014, "cast": "Edward Snowden, Glenn Greenwald", "imdbId": "tt4044364", "category": "movies", "tipoRaw": "Filme (documentário)", "isDoc": true, "status": "Candidato", "verCom": "Tanto faz", "imdb": 8.0, "imdbDisplay": "8.0", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Documentário sobre Snowden e a vigilância; tensão de thriller", "duracao": "1h54", "alerta": "", "poster": "posters/citizenfour.jpg"}, {"id": "sheet-24", "order": 24, "title": "Planeta Terra II", "originalTitle": "Planet Earth II", "year": 2016, "cast": "David Attenborough, Gordon Buchanan", "imdbId": "tt5491994", "category": "series", "tipoRaw": "Série (documentário)", "isDoc": true, "status": "Candidato", "verCom": "Juntos", "imdb": 9.5, "imdbDisplay": "9.5", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Demo de OLED e Atmos que se vê em qualquer ritmo", "duracao": "6 episódios", "alerta": "", "poster": "posters/planeta-terra-ii.jpg"}, {"id": "sheet-25", "order": 25, "title": "Chinatown", "originalTitle": "Chinatown", "year": 1974, "cast": "Jack Nicholson, Faye Dunaway", "imdbId": "tt0071315", "category": "movies", "tipoRaw": "Filme", "isDoc": false, "status": "Candidato", "verCom": "Tanto faz", "imdb": 8.1, "imdbDisplay": "8.1", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Noir fundamental, que marcou o gênero (1974)", "duracao": "2h10", "alerta": "Final pesado", "poster": "posters/chinatown.jpg"}, {"id": "sheet-26", "order": 26, "title": "Le Bureau des Légendes", "originalTitle": "The Bureau", "year": 2015, "cast": "Mathieu Kassovitz, Florence Loiret Caille", "imdbId": "tt4063800", "category": "series", "tipoRaw": "Série", "isDoc": false, "status": "Candidato", "verCom": "Sozinho", "imdb": 8.7, "imdbDisplay": "8.7", "passaCorte": true, "ondeVer": "Sem streaming no Brasil; provavelmente só Stremio", "porQueCombina": "Espionagem francesa realista, muito citada como a melhor do gênero; parente de Slow Horses", "duracao": "5 temporadas", "alerta": "Densa e lenta; funciona em poucos episódios por semana", "poster": "posters/le-bureau-des-legendes.jpg"}, {"id": "sheet-27", "order": 27, "title": "Babylon Berlin", "originalTitle": "Babylon Berlin", "year": 2017, "cast": "Volker Bruch, Liv Lisa Fries", "imdbId": "tt4378376", "category": "series", "tipoRaw": "Série", "isDoc": false, "status": "Candidato", "verCom": "Tanto faz", "imdb": 8.4, "imdbDisplay": "8.4", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Noir alemão na Berlim dos anos 1920, com produção deslumbrante", "duracao": "4 temporadas", "alerta": "Conteúdo adulto e violência", "poster": "posters/babylon-berlin.jpg"}, {"id": "sheet-28", "order": 28, "title": "Halt and Catch Fire", "originalTitle": "Halt and Catch Fire", "year": 2014, "cast": "Lee Pace, Scoot McNairy", "imdbId": "tt2543312", "category": "series", "tipoRaw": "Série", "isDoc": false, "status": "Candidato", "verCom": "Tanto faz", "imdb": 8.1, "imdbDisplay": "8.1", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Drama de tecnologia e negócios nos anos 80 e 90, na linha de Mad Men", "duracao": "4 temporadas", "alerta": "A 1ª temporada é irregular; engrena depois", "poster": "posters/halt-and-catch-fire.jpg"}, {"id": "sheet-29", "order": 29, "title": "O Espião Que Sabia Demais", "originalTitle": "Tinker Tailor Soldier Spy", "year": 2011, "cast": "Gary Oldman, Colin Firth", "imdbId": "tt1340800", "category": "movies", "tipoRaw": "Filme", "isDoc": false, "status": "Candidato", "verCom": "Sozinho", "imdb": 7.0, "imdbDisplay": "7.0", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Espionagem da Guerra Fria, densa e com elenco notável (2011)", "duracao": "2h07", "alerta": "Trama difícil de acompanhar", "poster": "posters/o-espiao-que-sabia-demais.jpg"}, {"id": "sheet-30", "order": 30, "title": "Happy Valley", "originalTitle": "Happy Valley", "year": 2014, "cast": "Sarah Lancashire, Siobhan Finneran", "imdbId": "tt3428912", "category": "series", "tipoRaw": "Série", "isDoc": false, "status": "Candidato", "verCom": "Juntos", "imdb": 8.5, "imdbDisplay": "8.5", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Policial britânico tenso e humano, em temporadas curtas", "duracao": "3 temporadas, 6 ep. cada", "alerta": "Violência pontual e tensa", "poster": "posters/happy-valley.jpg"}, {"id": "sheet-31", "order": 31, "title": "Decisão de Partir", "originalTitle": "Decision to Leave", "year": 2022, "cast": "Wei Tang, Park Hae-il", "imdbId": "tt12477480", "category": "movies", "tipoRaw": "Filme", "isDoc": false, "status": "Candidato", "verCom": "Sozinho", "imdb": 7.3, "imdbDisplay": "7.3", "passaCorte": true, "ondeVer": "Diamond Films+ (assinatura); aluguel no Prime Video (conferir)", "porQueCombina": "Noir romântico coreano de Park Chan-wook, com visual belíssimo", "duracao": "2h18", "alerta": "Ritmo lento e enredo sinuoso", "poster": "posters/decisao-de-partir.jpg"}, {"id": "sheet-32", "order": 32, "title": "Mr. Vingança (Sympathy for Mr. Vengeance)", "originalTitle": "Sympathy for Mr. Vengeance", "year": 2002, "cast": "Song Kang-ho, Shin Ha-kyun", "imdbId": "tt0310775", "category": "movies", "tipoRaw": "Filme", "isDoc": false, "status": "Candidato", "verCom": "Sozinho", "imdb": 7.5, "imdbDisplay": "7.5", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Completa a trilogia da vingança de Park Chan-wook (Oldboy e Lady Vingança já vistos)", "duracao": "2h09", "alerta": "Muito violento", "poster": "posters/mr-vinganca-sympathy-for-mr-vengeance.jpg"}, {"id": "sheet-33", "order": 33, "title": "Counterpart", "originalTitle": "Counterpart", "year": 2017, "cast": "J.K. Simmons, Olivia Williams", "imdbId": "tt4643084", "category": "series", "tipoRaw": "Série", "isDoc": false, "status": "Candidato", "verCom": "Sozinho", "imdb": 8.0, "imdbDisplay": "8.0", "passaCorte": true, "ondeVer": "Só na Brasil Paralelo (exclusivo); fora disso, provavelmente Stremio", "porQueCombina": "Espionagem com ficção científica: um portal em Berlim liga dois mundos paralelos (J.K. Simmons)", "duracao": "2 temporadas, 20 episódios", "alerta": "Fica intrincada; vale prestar atenção", "poster": "posters/counterpart.jpg"}, {"id": "sheet-34", "order": 34, "title": "Devs", "originalTitle": "Devs", "year": 2020, "cast": "Sonoya Mizuno, Nick Offerman", "imdbId": "tt8134186", "category": "series", "tipoRaw": "Série", "isDoc": false, "status": "Candidato", "verCom": "Sozinho", "imdb": 7.6, "imdbDisplay": "7.6", "passaCorte": false, "ondeVer": "Conferir onde ver", "porQueCombina": "Mini-série cerebral do diretor de Ex Machina (Alex Garland), sobre tecnologia e determinismo", "duracao": "8 episódios", "alerta": "Ritmo lento e hermético", "poster": "posters/devs.jpg"}, {"id": "sheet-35", "order": 35, "title": "Rubicon", "originalTitle": "Rubicon", "year": 2010, "cast": "James Badge Dale, Jessica Ann Collins", "imdbId": "tt1389371", "category": "series", "tipoRaw": "Série", "isDoc": false, "status": "Candidato", "verCom": "Sozinho", "imdb": 7.9, "imdbDisplay": "7.9", "passaCorte": false, "ondeVer": "Conferir onde ver", "porQueCombina": "Thriller de conspiração e paranoia com analistas de inteligência, no estilo dos anos 70", "duracao": "13 episódios (única temporada)", "alerta": "Lenta; final deixa pontas soltas", "poster": "posters/rubicon.jpg"}, {"id": "sheet-36", "order": 36, "title": "Detectorists", "originalTitle": "Detectorists", "year": 2014, "cast": "Mackenzie Crook, Toby Jones", "imdbId": "tt4082744", "category": "series", "tipoRaw": "Série", "isDoc": false, "status": "Candidato", "verCom": "Juntos", "imdb": 8.6, "imdbDisplay": "8.6", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Comédia britânica gentil sobre dois entusiastas de detector de metais; muito charme", "duracao": "3 temporadas, ~6 ep. cada", "alerta": "Humor suave, sem a acidez de Curb", "poster": "posters/detectorists.jpg"}, {"id": "sheet-37", "order": 37, "title": "A Qualquer Custo", "originalTitle": "Hell or High Water", "year": 2016, "cast": "Chris Pine, Ben Foster", "imdbId": "tt2582782", "category": "movies", "tipoRaw": "Filme", "isDoc": false, "status": "Candidato", "verCom": "Tanto faz", "imdb": 7.6, "imdbDisplay": "7.6", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Neo-western de assaltos a banco, seco e bem escrito (2016)", "duracao": "1h42", "alerta": "Violência pontual", "poster": "posters/a-qualquer-custo.jpg"}, {"id": "sheet-38", "order": 38, "title": "Munique", "originalTitle": "Munich", "year": 2005, "cast": "Eric Bana, Daniel Craig", "imdbId": "tt0408306", "category": "movies", "tipoRaw": "Filme", "isDoc": false, "status": "Candidato", "verCom": "Sozinho", "imdb": 7.4, "imdbDisplay": "7.4", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Spielberg em modo thriller de espionagem: vingança e dilema moral (2005)", "duracao": "2h44", "alerta": "Longo e violento", "poster": "posters/munique.jpg"}, {"id": "sheet-39", "order": 39, "title": "O Espião Inglês (The Night Manager)", "originalTitle": "The Night Manager", "year": 2016, "cast": "Tom Hiddleston, Hugh Laurie", "imdbId": "tt1399664", "category": "series", "tipoRaw": "Série", "isDoc": false, "status": "Candidato", "verCom": "Juntos", "imdb": 8.0, "imdbDisplay": "8.0", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Adaptação de Le Carré com elenco forte, em mini-série de ritmo firme", "duracao": "6 episódios (T1)", "alerta": "Algumas cenas violentas", "poster": "posters/o-espiao-ingles-the-night-manager.jpg"}, {"id": "sheet-40", "order": 40, "title": "Line of Duty", "originalTitle": "Line of Duty", "year": 2012, "cast": "Martin Compston, Vicky McClure", "imdbId": "tt2303687", "category": "series", "tipoRaw": "Série", "isDoc": false, "status": "Candidato", "verCom": "Juntos", "imdb": 8.5, "imdbDisplay": "8.5", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Policial britânico sobre corrupção na própria polícia, com reviravoltas constantes", "duracao": "6 temporadas", "alerta": "Muitas camadas; funciona em poucos episódios por semana", "poster": "posters/line-of-duty.jpg"}, {"id": "sheet-41", "order": 41, "title": "A Ilha Mínima", "originalTitle": "Marshland", "year": 2014, "cast": "Javier Gutiérrez, Raúl Arévalo", "imdbId": "tt3253930", "category": "movies", "tipoRaw": "Filme", "isDoc": false, "status": "Candidato", "verCom": "Sozinho", "imdb": 7.4, "imdbDisplay": "7.4", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Noir espanhol de serial killer na Andaluzia dos anos 80, com fotografia aérea marcante (2014)", "duracao": "1h44", "alerta": "Clima pesado e violência; lembra True Detective", "poster": "posters/a-ilha-minima.jpg"}, {"id": "sheet-42", "order": 42, "title": "O Informante", "originalTitle": "The Insider", "year": 1999, "cast": "Russell Crowe, Al Pacino", "imdbId": "tt0140352", "category": "movies", "tipoRaw": "Filme", "isDoc": false, "status": "Candidato", "verCom": "Tanto faz", "imdb": 7.8, "imdbDisplay": "7.8", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Michael Mann sobre o denunciante da indústria do tabaco; tensão corporativa e jurídica (1999)", "duracao": "2h37", "alerta": "Longo e sem ação", "poster": "posters/o-informante.jpg"}, {"id": "sheet-43", "order": 43, "title": "Terra Selvagem", "originalTitle": "Wind River", "year": 2017, "cast": "Elizabeth Olsen, Jeremy Renner", "imdbId": "tt5362988", "category": "movies", "tipoRaw": "Filme", "isDoc": false, "status": "Candidato", "verCom": "Tanto faz", "imdb": 7.7, "imdbDisplay": "7.7", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Thriller de investigação numa reserva indígena nevada, do roteirista de Sicario (2017)", "duracao": "1h47", "alerta": "Tem uma cena de violência forte", "poster": "posters/terra-selvagem.jpg"}, {"id": "sheet-44", "order": 44, "title": "Engrenages (Spiral)", "originalTitle": "Spiral", "year": 2005, "cast": "Caroline Proust, Audrey Fleurot", "imdbId": "tt0477507", "category": "series", "tipoRaw": "Série", "isDoc": false, "status": "Candidato", "verCom": "Tanto faz", "imdb": 8.3, "imdbDisplay": "8.3", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Policial francês realista que mostra juízes, promotores e advogados; parente de The Wire", "duracao": "8 temporadas", "alerta": "Longa, mas isso não é problema; violência pontual", "poster": "posters/engrenages-spiral.jpg"}, {"id": "sheet-45", "order": 45, "title": "Barbara", "originalTitle": "Barbara", "year": 2012, "cast": "Nina Hoss, Ronald Zehrfeld", "imdbId": "tt2178941", "category": "movies", "tipoRaw": "Filme", "isDoc": false, "status": "Candidato", "verCom": "Sozinho", "imdb": 7.2, "imdbDisplay": "7.2", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Drama sobre uma médica vigiada na Alemanha Oriental, na linha de A Vida dos Outros (2012)", "duracao": "1h45", "alerta": "Ritmo contido", "poster": "posters/barbara.jpg"}, {"id": "sheet-46", "order": 46, "title": "Treme", "originalTitle": "Treme", "year": 2010, "cast": "Khandi Alexander, Rob Brown", "imdbId": "tt1279972", "category": "series", "tipoRaw": "Série", "isDoc": false, "status": "Candidato", "verCom": "Juntos", "imdb": 8.3, "imdbDisplay": "8.3", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "David Simon (The Wire) em Nova Orleans depois do furacão Katrina, com muita música; mais humana e menos pesada", "duracao": "4 temporadas", "alerta": "Ritmo lento, sem trama policial", "poster": "posters/treme.jpg"}, {"id": "sheet-47", "order": 47, "title": "Show Me a Hero", "originalTitle": "Show Me a Hero", "year": 2015, "cast": "Oscar Isaac, Natalie Paul", "imdbId": "tt2492296", "category": "series", "tipoRaw": "Série", "isDoc": false, "status": "Candidato", "verCom": "Juntos", "imdb": 7.9, "imdbDisplay": "7.9", "passaCorte": false, "ondeVer": "Conferir onde ver", "porQueCombina": "David Simon sobre política e moradia pública em Yonkers; mini-série curta", "duracao": "6 episódios", "alerta": "Drama político, sem violência; um pouco abaixo do corte", "poster": "posters/show-me-a-hero.jpg"}, {"id": "sheet-48", "order": 48, "title": "The Night Of", "originalTitle": "The Night Of", "year": 2016, "cast": "Riz Ahmed, John Turturro", "imdbId": "tt2401256", "category": "series", "tipoRaw": "Série", "isDoc": false, "status": "Candidato", "verCom": "Juntos", "imdb": 8.4, "imdbDisplay": "8.4", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Crime e sistema de justiça americano, com roteiro de Richard Price, que escreveu para The Wire", "duracao": "8 episódios", "alerta": "Pesada em alguns trechos", "poster": "posters/the-night-of.jpg"}, {"id": "sheet-49", "order": 49, "title": "Atômica (Atomic Blonde)", "originalTitle": "Atomic Blonde", "year": 2017, "cast": "Charlize Theron, James McAvoy", "imdbId": "tt2406566", "category": "movies", "tipoRaw": "Filme", "isDoc": false, "status": "Candidato", "verCom": "Sozinho", "imdb": 6.7, "imdbDisplay": "6.7", "passaCorte": false, "ondeVer": "Conferir onde ver", "porQueCombina": "Espionagem e pancadaria em Berlim, em 1989, na queda do Muro (2017)", "duracao": "1h55", "alerta": "Abaixo do corte; entra como exceção de diversão", "poster": "posters/atomica-atomic-blonde.jpg"}, {"id": "sheet-50", "order": 50, "title": "Reacher", "originalTitle": "Reacher", "year": 2022, "cast": "Alan Ritchson, Maria Sten", "imdbId": "tt9288030", "category": "series", "tipoRaw": "Série", "isDoc": false, "status": "Candidato", "verCom": "Sozinho", "imdb": 8.1, "imdbDisplay": "8.1", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Ação direta e bem-humorada, com um caso por temporada; bobo mas bem feito", "duracao": "várias temporadas", "alerta": "Violência alta", "poster": "posters/reacher.jpg"}, {"id": "sheet-51", "order": 51, "title": "Justified", "originalTitle": "Justified", "year": 2010, "cast": "Timothy Olyphant, Nick Searcy", "imdbId": "tt1489428", "category": "series", "tipoRaw": "Série", "isDoc": false, "status": "Candidato", "verCom": "Tanto faz", "imdb": 8.6, "imdbDisplay": "8.6", "passaCorte": true, "ondeVer": "Conferir onde ver", "porQueCombina": "Faroeste moderno baseado em Elmore Leonard, com diálogos afiados e humor seco", "duracao": "6 temporadas", "alerta": "Violência pontual", "poster": "posters/justified.jpg"}];
+    const BASE_HISTORY = [{"id": "hist-1", "title": "The Wire", "category": "series", "tipoRaw": "Série", "veredito": "Amou", "obs": "Favorita; pesada demais para rever hoje. Os dois gostam (já viram mais de uma vez), em poucos episódios por semana"}, {"id": "hist-2", "title": "A Vida dos Outros", "category": "movies", "tipoRaw": "Filme", "veredito": "Amou", "obs": "Um dos preferidos de todos"}, {"id": "hist-3", "title": "Seinfeld", "category": "series", "tipoRaw": "Série", "veredito": "Amou", "obs": "Comédia clássica"}, {"id": "hist-4", "title": "Curb Your Enthusiasm", "category": "series", "tipoRaw": "Série", "veredito": "Amou", "obs": "Comédia clássica"}, {"id": "hist-5", "title": "The Office", "category": "series", "tipoRaw": "Série", "veredito": "Amou", "obs": "Comédia clássica"}, {"id": "hist-6", "title": "Chernobyl", "category": "series", "tipoRaw": "Série", "veredito": "Gostei", "obs": "Muito bom"}, {"id": "hist-7", "title": "Vidas Passadas (Past Lives)", "category": "movies", "tipoRaw": "Filme", "veredito": "Gostei", "obs": "Muito bom"}, {"id": "hist-8", "title": "Sentimental Value", "category": "movies", "tipoRaw": "Filme", "veredito": "Gostei", "obs": "Norueguês; o último que viu"}, {"id": "hist-9", "title": "Perfect Days", "category": "movies", "tipoRaw": "Filme", "veredito": "Gostei", "obs": "Pano de fundo de fotografia"}, {"id": "hist-10", "title": "A Pior Pessoa do Mundo", "category": "movies", "tipoRaw": "Filme", "veredito": "Gostei", "obs": ""}, {"id": "hist-11", "title": "Top Gun: Maverick", "category": "movies", "tipoRaw": "Filme", "veredito": "Gostei", "obs": "Muito bom"}, {"id": "hist-12", "title": "Ted Lasso", "category": "series", "tipoRaw": "Série", "veredito": "Gostei", "obs": "Gostou bastante"}, {"id": "hist-13", "title": "Severance", "category": "series", "tipoRaw": "Série", "veredito": "Gostei", "obs": ""}, {"id": "hist-14", "title": "Ex Machina", "category": "movies", "tipoRaw": "Filme", "veredito": "Gostei", "obs": ""}, {"id": "hist-15", "title": "Prisoners", "category": "movies", "tipoRaw": "Filme", "veredito": "Gostei", "obs": ""}, {"id": "hist-16", "title": "Blade Runner", "category": "movies", "tipoRaw": "Filme", "veredito": "Gostei", "obs": ""}, {"id": "hist-17", "title": "Sicario", "category": "movies", "tipoRaw": "Filme", "veredito": "Gostei", "obs": ""}, {"id": "hist-18", "title": "No Limite do Amanhã", "category": "movies", "tipoRaw": "Filme", "veredito": "Gostei", "obs": "Bom no estilo"}, {"id": "hist-19", "title": "Entre Facas e Segredos", "category": "movies", "tipoRaw": "Filme", "veredito": "Gostei", "obs": "Bom"}, {"id": "hist-20", "title": "Slow Horses", "category": "series", "tipoRaw": "Série", "veredito": "Gostei", "obs": "Última temporada menos crível, mais boba"}, {"id": "hist-21", "title": "Prey (A Caçada)", "category": "movies", "tipoRaw": "Filme", "veredito": "Gostei", "obs": "Gostou muito; o spin-off de Predador"}, {"id": "hist-22", "title": "Succession", "category": "series", "tipoRaw": "Série", "veredito": "Com ressalvas", "obs": "Boa, mas sem o hype de melhor do século"}, {"id": "hist-23", "title": "Breaking Bad", "category": "series", "tipoRaw": "Série", "veredito": "Com ressalvas", "obs": "Gostou, mas não é fã número 1"}, {"id": "hist-24", "title": "Família Soprano", "category": "series", "tipoRaw": "Série", "veredito": "Com ressalvas", "obs": "Gostou, com reservas"}, {"id": "hist-25", "title": "Mad Max: Estrada da Fúria", "category": "movies", "tipoRaw": "Filme", "veredito": "Visto (sem opinião)", "obs": ""}, {"id": "hist-26", "title": "F1", "category": "movies", "tipoRaw": "Filme", "veredito": "Visto (sem opinião)", "obs": ""}, {"id": "hist-27", "title": "Heat", "category": "movies", "tipoRaw": "Filme", "veredito": "Visto (sem opinião)", "obs": ""}, {"id": "hist-28", "title": "Doze Homens e uma Sentença", "category": "movies", "tipoRaw": "Filme", "veredito": "Visto (sem opinião)", "obs": ""}, {"id": "hist-29", "title": "Only Murders in the Building", "category": "series", "tipoRaw": "Série", "veredito": "Não gostei", "obs": "Não gostou tanto"}, {"id": "hist-30", "title": "Anatomia de uma Queda", "category": "movies", "tipoRaw": "Filme", "veredito": "Não gostei", "obs": "Muito drama; intensidade parece fabricada"}, {"id": "hist-31", "title": "Gravidade", "category": "movies", "tipoRaw": "Filme", "veredito": "Não gostei", "obs": "Não gosta da atriz"}, {"id": "hist-32", "title": "Veep", "category": "series", "tipoRaw": "Série", "veredito": "Abandonei", "obs": "Começou e não pegou"}, {"id": "hist-33", "title": "Fargo", "category": "series", "tipoRaw": "Série", "veredito": "Abandonei", "obs": "Esperavam uma comédia; os assassinatos do começo destoaram"}, {"id": "hist-34", "title": "Andor", "category": "series", "tipoRaw": "Série", "veredito": "Abandonei", "obs": "Pensa em dar outra chance"}, {"id": "hist-35", "title": "Dark", "category": "series", "tipoRaw": "Série", "veredito": "Não quero ver", "obs": "Exige muito tempo e atenção"}, {"id": "hist-36", "title": "Ainda Estou Aqui", "category": "movies", "tipoRaw": "Filme", "veredito": "Não quero ver", "obs": "Tema sensível; sabe que vai chorar"}, {"id": "hist-37", "title": "História de um Casamento", "category": "movies", "tipoRaw": "Filme", "veredito": "Não quero ver", "obs": "Não curte ver casais brigando"}, {"id": "hist-38", "title": "Better Call Saul", "category": "series", "tipoRaw": "Série", "veredito": "Gostei", "obs": "Boa, mas lenta; melhorou depois que o Lalo aparece"}, {"id": "hist-39", "title": "Mad Men", "category": "series", "tipoRaw": "Série", "veredito": "Gostei", "obs": "Muito boa"}, {"id": "hist-40", "title": "The Americans", "category": "series", "tipoRaw": "Série", "veredito": "Gostei", "obs": "Muito boa"}, {"id": "hist-41", "title": "Shōgun", "category": "series", "tipoRaw": "Série", "veredito": "Com ressalvas", "obs": "Boa, mas não vale o hype"}, {"id": "hist-42", "title": "Filhos da Esperança", "category": "movies", "tipoRaw": "Filme", "veredito": "Com ressalvas", "obs": "Não achou tão maravilhoso"}, {"id": "hist-43", "title": "Drive", "category": "movies", "tipoRaw": "Filme", "veredito": "Com ressalvas", "obs": "Não impressionou"}, {"id": "hist-44", "title": "Zodiac", "category": "movies", "tipoRaw": "Filme", "veredito": "Visto (sem opinião)", "obs": ""}, {"id": "hist-45", "title": "Free Solo", "category": "movies", "tipoRaw": "Filme (documentário)", "veredito": "Visto (sem opinião)", "obs": ""}, {"id": "hist-46", "title": "Parks and Recreation", "category": "series", "tipoRaw": "Série", "veredito": "Visto (sem opinião)", "obs": ""}, {"id": "hist-47", "title": "Fleabag", "category": "series", "tipoRaw": "Série", "veredito": "Visto (sem opinião)", "obs": ""}, {"id": "hist-48", "title": "Parasita", "category": "movies", "tipoRaw": "Filme", "veredito": "Com ressalvas", "obs": "Overhyped; incomodou"}, {"id": "hist-49", "title": "Oldboy", "category": "movies", "tipoRaw": "Filme", "veredito": "Visto (sem opinião)", "obs": "Viu em outra fase de interesse"}, {"id": "hist-50", "title": "Lady Vingança", "category": "movies", "tipoRaw": "Filme", "veredito": "Visto (sem opinião)", "obs": "Viu em outra fase de interesse"}, {"id": "hist-51", "title": "O Segredo dos Seus Olhos", "category": "movies", "tipoRaw": "Filme", "veredito": "Gostei", "obs": ""}, {"id": "hist-52", "title": "Mindhunter", "category": "series", "tipoRaw": "Série", "veredito": "Gostei", "obs": "Gostou bastante"}, {"id": "hist-53", "title": "O Abutre", "category": "movies", "tipoRaw": "Filme", "veredito": "Não gostei", "obs": "Decepcionou; não lembra o motivo"}, {"id": "hist-54", "title": "Missão: Impossível – Efeito Fallout", "category": "movies", "tipoRaw": "Filme", "veredito": "Gostei", "obs": "Ação pura; já viu todos os Missão Impossível e gosta por isso"}, {"id": "hist-55", "title": "Em Ritmo de Fuga (Baby Driver)", "category": "movies", "tipoRaw": "Filme", "veredito": "Gostei", "obs": ""}, {"id": "hist-56", "title": "John Wick: De Volta ao Jogo", "category": "movies", "tipoRaw": "Filme", "veredito": "Com ressalvas", "obs": "Viu a franquia toda quase como pano de fundo; repetitivo e bobo demais"}, {"id": "hist-57", "title": "Operação Invasão (The Raid)", "category": "movies", "tipoRaw": "Filme", "veredito": "Visto (sem opinião)", "obs": ""}, {"id": "hist-58", "title": "007 (todos os filmes, incluindo Cassino Royale)", "category": "movies", "tipoRaw": "Filme", "veredito": "Visto (sem opinião)", "obs": "Viu a franquia inteira"}, {"id": "hist-59", "title": "Franquia Bourne (todos os filmes)", "category": "movies", "tipoRaw": "Filme", "veredito": "Visto (sem opinião)", "obs": "Viu a franquia inteira"}, {"id": "hist-60", "title": "Bosch", "category": "series", "tipoRaw": "Série", "veredito": "Visto (sem opinião)", "obs": ""}];
+
+    // Optional pre-baked Apps Script URL (if configured later, both phones sync automatically!)
+    const DEFAULT_SYNC_URL = "";
+
+    const STORAGE_KEY = "nosso_cinema_state_v1";
+    const SYNC_URL_KEY = "nosso_cinema_sync_url_v1";
+
+    // Capture ?sync=URL from shared link automatically
+    (function captureSyncParam() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const s = params.get("sync");
+        if (s && s.startsWith("https://script.google.com/")) {
+          localStorage.setItem(SYNC_URL_KEY, s);
+          window.history.replaceState({}, "", window.location.pathname);
+        }
+      } catch {}
+    })();
+
+    function getSyncUrl() {
+      try {
+        return localStorage.getItem(SYNC_URL_KEY) || DEFAULT_SYNC_URL;
+      } catch {
+        return DEFAULT_SYNC_URL;
+      }
+    }
+
+    function loadUserState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { overrides: {}, customItems: [] };
+        const parsed = JSON.parse(raw);
+        return {
+          overrides: parsed.overrides || {},
+          customItems: Array.isArray(parsed.customItems) ? parsed.customItems : []
+        };
+      } catch {
+        return { overrides: {}, customItems: [] };
+      }
+    }
+
+    let userState = loadUserState();
+
+    function saveUserState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
+      } catch {}
+    }
+
+    const ui = {
+      tab: "movies",         // movies | series | juntos | watched
+      verCom: "Todos",
+      status: "Todos",
+      onlyPass: false,
+      onlyFav: false,
+      search: "",
+      sort: "order",
+      compact: false,
+      verdictFilter: "Todos",
+      heroIndex: 0,
+      activeModalId: null,
+      isRoulette: false,
+      rVerCom: "Juntos",     // Juntos | Juntos+Tanto | Todos
+      rCat: "all",           // all | movies | series
+      rOnlyPass: true,
+      syncOk: false,
+    };
+
+    function norm(s) {
+      return (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    }
+
+    function esc(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function computePassa(category, imdb) {
+      if (imdb === null || imdb === undefined || Number.isNaN(Number(imdb))) return false;
+      return category === "series" ? Number(imdb) >= 8.0 : Number(imdb) >= 7.0;
+    }
+
+    function getAllItems() {
+      return [...BASE_CATALOG, ...userState.customItems].map(item => {
+        const ov = userState.overrides[item.id] || {};
+        const verCom = ov.verCom !== undefined ? ov.verCom : item.verCom;
+        const ondeVer = ov.ondeVer !== undefined ? ov.ondeVer : item.ondeVer;
+        return {
+          ...item,
+          verCom,
+          ondeVer,
+          watched: !!ov.watched,
+          fav: !!ov.fav,
+          coupleRating: ov.coupleRating || 0,
+          coupleNote: ov.coupleNote || "",
+          passaCorte: computePassa(item.category, item.imdb),
+        };
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function verComClass(vc) {
+      const n = norm(vc);
+      if (n === "juntos") return "vercom-juntos";
+      if (n === "sozinho") return "vercom-sozinho";
+      return "vercom-tantofaz";
+    }
+    function verComIcon(vc) {
+      const n = norm(vc);
+      if (n === "juntos") return "♥";
+      if (n === "sozinho") return "●";
+      return "◈";
+    }
+
+    function statusChipHtml(status) {
+      if (!status || status === "Candidato") return "";
+      const n = norm(status);
+      if (n.includes("vendo")) return `<span class="status-chip status-vendo">${esc(status)}</span>`;
+      if (n.includes("quero")) return `<span class="status-chip status-quero">${esc(status)}</span>`;
+      if (n.includes("rever")) return `<span class="status-chip status-rever">${esc(status)}</span>`;
+      if (n.includes("sugest")) return `<span class="status-chip status-sugestao">${esc(status)}</span>`;
+      return `<span class="status-chip status-doc">${esc(status)}</span>`;
+    }
+
+    function verdictClass(v) {
+      const n = norm(v);
+      if (n === "amou") return "v-amou";
+      if (n === "gostei") return "v-gostei";
+      if (n.includes("ressalva")) return "v-ressalvas";
+      if (n.includes("visto")) return "v-visto";
+      return "v-nao";
+    }
+
+    function itemsForTab(all, tab) {
+      if (tab === "watched") return all.filter(i => i.watched);
+      if (tab === "juntos") return all.filter(i => !i.watched && norm(i.verCom) === "juntos");
+      return all.filter(i => !i.watched && i.category === tab);
+    }
+
+    function getFilteredQueue() {
+      const all = getAllItems();
+      let list = itemsForTab(all, ui.tab);
+
+      if (ui.tab !== "juntos" && ui.tab !== "watched" && ui.verCom !== "Todos") {
+        list = list.filter(i => norm(i.verCom) === norm(ui.verCom));
+      }
+      if (ui.tab !== "watched" && ui.status !== "Todos") {
+        if (ui.status === "Sugestão") {
+          list = list.filter(i => norm(i.status).includes("sugest"));
+        } else {
+          list = list.filter(i => i.status === ui.status);
+        }
+      }
+      if (ui.tab !== "watched" && ui.onlyPass) list = list.filter(i => i.passaCorte);
+      if (ui.tab !== "watched" && ui.onlyFav) list = list.filter(i => i.fav);
+
+      if (ui.search.trim()) {
+        const q = norm(ui.search.trim());
+        list = list.filter(i => norm(`${i.title} ${i.originalTitle} ${i.porQueCombina} ${i.alerta} ${i.cast} ${i.ondeVer} ${i.year || ""}`).includes(q));
+      }
+
+      list.sort((a, b) => {
+        switch (ui.sort) {
+          case "imdb_desc": return (b.imdb ?? -1) - (a.imdb ?? -1) || a.order - b.order;
+          case "imdb_asc": return (a.imdb ?? 99) - (b.imdb ?? 99) || a.order - b.order;
+          case "title_asc": return a.title.localeCompare(b.title, "pt-BR");
+          case "year_desc": return (b.year ?? 0) - (a.year ?? 0) || (b.imdb ?? 0) - (a.imdb ?? 0);
+          default: return a.order - b.order;
+        }
+      });
+      return list;
+    }
+
+    function getHeroPool() {
+      const all = getAllItems();
+      let pool = itemsForTab(all, ui.tab).filter(i => i.poster && i.passaCorte);
+      if (!pool.length) pool = itemsForTab(all, ui.tab).filter(i => i.poster);
+      // Prioritize Vendo / Quero ver / high IMDb
+      pool.sort((a, b) => {
+        const score = (x) => (x.status === "Vendo" ? 30 : x.status === "Quero ver" ? 20 : x.fav ? 15 : 0) + (x.imdb || 0);
+        return score(b) - score(a);
+      });
+      return pool.slice(0, 10);
+    }
+
+    function renderHero() {
+      const hero = document.getElementById("heroSpotlight");
+      if (ui.tab === "watched" || ui.search.trim() || ui.onlyFav) {
+        hero.style.display = "none";
+        return;
+      }
+      const pool = getHeroPool();
+      if (!pool.length) { hero.style.display = "none"; return; }
+      const pick = pool[ui.heroIndex % pool.length];
+      hero.style.display = "block";
+      document.getElementById("heroBg").style.backgroundImage = `url('${pick.poster}')`;
+      const poster = document.getElementById("heroPoster");
+      poster.src = pick.poster;
+      poster.alt = pick.title;
+      poster.onclick = () => openDetailModal(pick.id, false);
+
+      const kicker = pick.status === "Vendo"
+        ? "▶ Continuar assistindo"
+        : ui.tab === "juntos"
+          ? "♥ Sugestão para ver juntos"
+          : pick.status === "Quero ver"
+            ? "★ No topo da lista"
+            : "★ Destaque da fila";
+      document.getElementById("heroKicker").textContent = kicker;
+      document.getElementById("heroTitle").textContent = pick.title;
+      document.getElementById("heroWhy").textContent = pick.porQueCombina || "";
+
+      const badges = [
+        `<span class="imdb-badge ${pick.passaCorte ? "pass" : "below"}"><span class="star">★</span> ${esc(pick.imdbDisplay || "–")}</span>`,
+        `<span class="vercom-badge ${verComClass(pick.verCom)}">${verComIcon(pick.verCom)} ${esc(pick.verCom)}</span>`,
+        pick.duracao ? `<span class="duration-badge">⏱ ${esc(pick.duracao)}</span>` : "",
+        ui.tab === "juntos" ? `<span class="duration-badge">${pick.category === "series" ? "Série" : "Filme"}</span>` : ""
+      ].filter(Boolean).join("");
+      document.getElementById("heroBadges").innerHTML = badges;
+      document.getElementById("heroOpenBtn").onclick = () => openDetailModal(pick.id, false);
+    }
+
+    function updateCounts() {
+      const all = getAllItems();
+      const movies = all.filter(i => !i.watched && i.category === "movies");
+      const series = all.filter(i => !i.watched && i.category === "series");
+      const juntos = all.filter(i => !i.watched && norm(i.verCom) === "juntos");
+      const watched = all.filter(i => i.watched);
+
+      document.getElementById("dCountMovies").textContent = movies.length;
+      document.getElementById("dCountSeries").textContent = series.length;
+      document.getElementById("dCountJuntos").textContent = juntos.length;
+      document.getElementById("dCountWatched").textContent = watched.length + BASE_HISTORY.length;
+
+      const syncUrl = getSyncUrl();
+      const syncLabel = syncUrl
+        ? `<span class="sync-dot ${ui.syncOk ? "live" : ""}"></span>${ui.syncOk ? "Sincronizado" : "Conectado"}`
+        : `${movies.length + series.length} na fila · ${juntos.length} juntos`;
+      document.getElementById("headerStats").innerHTML = syncLabel;
+
+      const tabBase = itemsForTab(all, ui.tab);
+      const vcCounts = {
+        "Todos": tabBase.length,
+        "Juntos": tabBase.filter(i => i.verCom === "Juntos").length,
+        "Sozinho": tabBase.filter(i => i.verCom === "Sozinho").length,
+        "Tanto faz": tabBase.filter(i => i.verCom === "Tanto faz").length,
+      };
+      document.querySelectorAll("[data-vc-count]").forEach(el => {
+        el.textContent = `(${vcCounts[el.getAttribute("data-vc-count")] ?? 0})`;
+      });
+    }
+
+    function buildCardHtml(item) {
+      const showOrig = item.originalTitle && norm(item.originalTitle) !== norm(item.title);
+      const subParts = [];
+      if (showOrig) subParts.push(item.originalTitle);
+      if (item.year) subParts.push(String(item.year));
+      if (ui.tab === "juntos" || ui.tab === "watched") subParts.push(item.category === "series" ? "Série" : "Filme");
+
+      const posterHtml = item.poster
+        ? `<img class="poster-img" src="${esc(item.poster)}" alt="Cartaz de ${esc(item.title)}" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+           <div class="poster-fallback" style="display:none;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>${esc(item.title)}</span></div>`
+        : `<div class="poster-fallback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>${esc(item.title)}</span></div>`;
+
+      const knownWhere = item.ondeVer && norm(item.ondeVer) !== "conferir onde ver";
+
+      return `
+        <article class="card ${item.watched ? "is-watched" : ""}" data-id="${esc(item.id)}" tabindex="0" role="button">
+          <div class="poster-wrap">
+            ${posterHtml}
+            <div class="poster-gradient"></div>
+            <div class="poster-top">
+              <div class="imdb-badge ${item.passaCorte ? "pass" : "below"}" title="${item.passaCorte ? "Passa no corte" : "Abaixo do corte"}">
+                <span class="star">★</span><span>${esc(item.imdbDisplay || "–")}</span>
+              </div>
+              <div class="top-right-badges">
+                ${statusChipHtml(item.status)}
+                ${item.isDoc ? `<span class="status-chip status-doc">Documentário</span>` : ""}
+              </div>
+            </div>
+            <div class="poster-actions">
+              <button class="icon-action ${item.fav ? "fav-active" : ""}" data-action="fav" data-id="${esc(item.id)}" type="button" aria-label="Favoritar">
+                <svg viewBox="0 0 24 24" fill="${item.fav ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </button>
+              <button class="icon-action ${item.watched ? "watched-active" : ""}" data-action="watch" data-id="${esc(item.id)}" type="button" aria-label="Marcar assistido">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <div>
+              <h3 class="card-title">${esc(item.title)}</h3>
+              ${subParts.length ? `<div class="card-orig">${esc(subParts.join(" · "))}</div>` : ""}
+            </div>
+
+            <div class="meta-strip">
+              <span class="vercom-badge ${verComClass(item.verCom)}">${verComIcon(item.verCom)} ${esc(item.verCom)}</span>
+              ${item.duracao ? `<span class="duration-badge">⏱ ${esc(item.duracao)}</span>` : ""}
+            </div>
+
+            ${item.porQueCombina ? `<p class="card-why">${esc(item.porQueCombina)}</p>` : ""}
+
+            ${item.alerta ? `<div class="card-alert"><span>⚠</span><span>${esc(item.alerta)}</span></div>` : ""}
+
+            <div class="card-footer">
+              <span class="where-pill ${knownWhere ? "known" : ""}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>
+                <span>${esc(item.ondeVer || "Conferir onde ver")}</span>
+              </span>
+              ${item.coupleRating ? `<span class="couple-rating-mini">★ ${item.coupleRating}/5</span>` : ""}
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function renderHistory() {
+      const sec = document.getElementById("historySection");
+      if (ui.tab !== "watched") {
+        sec.style.display = "none";
+        return;
+      }
+      sec.style.display = "block";
+      let list = [...BASE_HISTORY];
+      if (ui.verdictFilter !== "Todos") {
+        if (ui.verdictFilter === "Outros") {
+          list = list.filter(h => !["Amou", "Gostei", "Com ressalvas", "Visto (sem opinião)"].includes(h.veredito));
+        } else {
+          list = list.filter(h => h.veredito === ui.verdictFilter);
+        }
+      }
+      if (ui.search.trim()) {
+        const q = norm(ui.search.trim());
+        list = list.filter(h => norm(`${h.title} ${h.tipoRaw} ${h.veredito} ${h.obs}`).includes(q));
+      }
+
+      document.getElementById("historyCountLabel").textContent = `${list.length} de ${BASE_HISTORY.length} títulos`;
+      document.getElementById("historyGrid").innerHTML = list.map(h => `
+        <div class="history-card">
+          <div class="history-top">
+            <div class="history-title">${esc(h.title)}</div>
+            <span class="verdict-badge ${verdictClass(h.veredito)}">${esc(h.veredito || "Visto")}</span>
+          </div>
+          <div class="meta-strip">
+            <span class="duration-badge">${esc(h.tipoRaw || (h.category === "series" ? "Série" : "Filme"))}</span>
+          </div>
+          ${h.obs ? `<p class="history-obs">${esc(h.obs)}</p>` : ""}
+        </div>
+      `).join("") || `<p style="color:var(--text-muted); font-size:13.5px;">Nenhum título no histórico com esse filtro.</p>`;
+    }
+
+    function render() {
+      updateCounts();
+      renderHero();
+
+      const isWatchedTab = ui.tab === "watched";
+      document.getElementById("queueFiltersBar").style.display = isWatchedTab ? "none" : "flex";
+      document.getElementById("historyFiltersBar").style.display = isWatchedTab ? "flex" : "none";
+      document.getElementById("verComFilters").style.display = ui.tab === "juntos" ? "none" : "flex";
+      document.getElementById("resultsMeta").style.display = isWatchedTab ? "none" : "flex";
+
+      const items = getFilteredQueue();
+      const grid = document.getElementById("catalogGrid");
+      const empty = document.getElementById("emptyState");
+      grid.classList.toggle("compact", ui.compact);
+
+      const labelMap = { movies: "filmes", series: "séries", juntos: "títulos para ver juntos", watched: "assistidos no app" };
+      document.getElementById("resultsSummary").textContent = `Mostrando ${items.length} ${labelMap[ui.tab]}`;
+
+      if (!items.length) {
+        grid.innerHTML = "";
+        if (isWatchedTab) {
+          empty.style.display = "none";
+        } else {
+          empty.style.display = "block";
+        }
+      } else {
+        empty.style.display = "none";
+        grid.innerHTML = items.map(buildCardHtml).join("");
+      }
+
+      renderHistory();
+    }
+
+    // Sync helpers
+    async function syncFromCloud(silent = true) {
+      const url = getSyncUrl();
+      if (!url) return;
+      try {
+        const res = await fetch(url, { method: "GET", redirect: "follow" });
+        const data = await res.json();
+        if (data && data.ok && data.state) {
+          // Merge remote state safely
+          userState.overrides = { ...userState.overrides, ...(data.state.overrides || {}) };
+          const remoteCustom = Array.isArray(data.state.customItems) ? data.state.customItems : [];
+          const byId = new Map();
+          [...userState.customItems, ...remoteCustom].forEach(it => byId.set(it.id, it));
+          userState.customItems = Array.from(byId.values());
+          saveUserState();
+          ui.syncOk = true;
+          render();
+          if (!silent) showToast("✓ Sincronizado com Google Sheets!");
+        }
+      } catch (e) {
+        ui.syncOk = false;
+        if (!silent) showToast("Não foi possível sincronizar agora.");
+      }
+    }
+
+    async function pushToCloud(payload) {
+      const url = getSyncUrl();
+      if (!url) return null;
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload),
+          redirect: "follow"
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          ui.syncOk = true;
+          return data;
+        }
+      } catch (e) {
+        console.warn("Sync push failed:", e);
+      }
+      return null;
+    }
+
+    function updateOverride(id, patch) {
+      userState.overrides[id] = { ...(userState.overrides[id] || {}), ...patch };
+      saveUserState();
+      pushToCloud({ action: "patchOverride", id, patch });
+    }
+
+    function toggleWatch(id) {
+      const item = getAllItems().find(i => i.id === id);
+      if (!item) return;
+      const next = !item.watched;
+      updateOverride(id, { watched: next });
+      render();
+      if (ui.activeModalId === id) openDetailModal(id, ui.isRoulette);
+      showToast(next ? `✓ "${item.title}" marcado como assistido` : `↩ "${item.title}" voltou para a fila`);
+    }
+
+    function toggleFav(id) {
+      const item = getAllItems().find(i => i.id === id);
+      if (!item) return;
+      const next = !item.fav;
+      updateOverride(id, { fav: next });
+      render();
+      if (ui.activeModalId === id) openDetailModal(id, ui.isRoulette);
+      showToast(next ? `♥ "${item.title}" nos favoritos` : `"${item.title}" removido dos favoritos`);
+    }
+
+    function openDetailModal(id, isRoulette = false) {
+      const item = getAllItems().find(i => i.id === id);
+      if (!item) return;
+      ui.activeModalId = id;
+      ui.isRoulette = isRoulette;
+
+      document.getElementById("rouletteBar").style.display = isRoulette ? "flex" : "none";
+      const posterEl = document.getElementById("detailPoster");
+      if (item.poster) {
+        posterEl.src = item.poster;
+        posterEl.alt = item.title;
+        posterEl.style.display = "block";
+      } else {
+        posterEl.style.display = "none";
+      }
+
+      const imdbLink = document.getElementById("detailImdbLink");
+      if (item.imdbId) {
+        imdbLink.href = `https://www.imdb.com/title/${encodeURIComponent(item.imdbId)}/`;
+        imdbLink.style.display = "inline-flex";
+      } else {
+        imdbLink.href = `https://www.imdb.com/find/?q=${encodeURIComponent(item.title)}`;
+        imdbLink.style.display = "inline-flex";
+      }
+
+      document.getElementById("detailTitle").textContent = item.title;
+      const subParts = [];
+      if (item.originalTitle && norm(item.originalTitle) !== norm(item.title)) subParts.push(item.originalTitle);
+      if (item.year) subParts.push(item.year);
+      if (item.tipoRaw) subParts.push(item.tipoRaw);
+      document.getElementById("detailSubtitle").textContent = subParts.join(" · ");
+
+      const badges = [
+        `<span class="imdb-badge ${item.passaCorte ? "pass" : "below"}"><span class="star">★</span> IMDb ${esc(item.imdbDisplay || "–")} · ${item.passaCorte ? "Passa no corte" : "Abaixo do corte"}</span>`,
+        `<span class="vercom-badge ${verComClass(item.verCom)}">${verComIcon(item.verCom)} ${esc(item.verCom)}</span>`,
+        item.duracao ? `<span class="duration-badge">⏱ ${esc(item.duracao)}</span>` : "",
+        item.status ? `<span class="duration-badge">${esc(item.status)}</span>` : ""
+      ].filter(Boolean);
+      document.getElementById("detailBadges").innerHTML = badges.join("");
+      document.getElementById("detailWhy").textContent = item.porQueCombina || "—";
+
+      const alertWrap = document.getElementById("detailAlertWrap");
+      if (item.alerta) {
+        alertWrap.style.display = "block";
+        document.getElementById("detailAlert").innerHTML = `<span>⚠</span><span>${esc(item.alerta)}</span>`;
+      } else {
+        alertWrap.style.display = "none";
+      }
+
+      const castWrap = document.getElementById("detailCastWrap");
+      if (item.cast) {
+        castWrap.style.display = "block";
+        document.getElementById("detailCast").textContent = item.cast;
+      } else {
+        castWrap.style.display = "none";
+      }
+
+      const btnFav = document.getElementById("detailToggleFav");
+      btnFav.textContent = item.fav ? "♥ Favorito" : "♡ Favoritar";
+      btnFav.className = `btn btn-sm ${item.fav ? "btn-gold" : ""}`;
+
+      const btnWatch = document.getElementById("detailToggleWatched");
+      btnWatch.textContent = item.watched ? "✓ Assistido" : "✓ Marcar assistido";
+      btnWatch.className = `btn btn-sm ${item.watched ? "btn-primary" : ""}`;
+
+      renderStars(item.coupleRating || 0);
+      document.getElementById("detailVerComEdit").value = item.verCom || "Tanto faz";
+      document.getElementById("detailOndeVerEdit").value = item.ondeVer || "";
+      document.getElementById("detailNoteEdit").value = item.coupleNote || "";
+
+      document.getElementById("detailModal").classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function renderStars(val) {
+      document.getElementById("detailStars").innerHTML = [1, 2, 3, 4, 5].map(n =>
+        `<button type="button" class="star-btn ${n <= val ? "lit" : ""}" data-star="${n}" aria-label="${n} estrelas">★</button>`
+      ).join("");
+    }
+
+    function closeAllModals() {
+      document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+      document.body.style.overflow = "";
+      ui.activeModalId = null;
+      ui.isRoulette = false;
+    }
+
+    function spinRoulette() {
+      let pool = getAllItems().filter(i => !i.watched);
+      if (ui.rVerCom === "Juntos") pool = pool.filter(i => norm(i.verCom) === "juntos");
+      else if (ui.rVerCom === "Juntos+Tanto") pool = pool.filter(i => ["juntos", "tanto faz"].includes(norm(i.verCom)));
+
+      if (ui.rCat === "movies") pool = pool.filter(i => i.category === "movies");
+      else if (ui.rCat === "series") pool = pool.filter(i => i.category === "series");
+
+      if (ui.rOnlyPass) pool = pool.filter(i => i.passaCorte);
+
+      if (!pool.length) {
+        showToast("Nenhum título com esses filtros do sorteio!");
+        return;
+      }
+      let pick = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && pick.id === ui.activeModalId) {
+        const others = pool.filter(i => i.id !== ui.activeModalId);
+        pick = others[Math.floor(Math.random() * others.length)];
+      }
+      openDetailModal(pick.id, true);
+    }
+
+    function switchTab(tab) {
+      ui.tab = tab;
+      ui.heroIndex = 0;
+      document.querySelectorAll(".tab-btn, .bnav-btn[data-tab]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Bind navigation tabs
+    document.querySelectorAll(".tab-btn, .bnav-btn[data-tab]").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("heroNextBtn").addEventListener("click", () => {
+      ui.heroIndex++;
+      renderHero();
+    });
+
+    // Filters
+    document.querySelectorAll("#verComFilters .pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#verComFilters .pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        ui.verCom = btn.dataset.vercom;
+        render();
+      });
+    });
+
+    document.querySelectorAll("#verdictFilters .pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#verdictFilters .pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        ui.verdictFilter = btn.dataset.verdict;
+        renderHistory();
+      });
+    });
+
+    const searchInput = document.getElementById("searchInput");
+    const searchClear = document.getElementById("searchClear");
+    searchInput.addEventListener("input", () => {
+      ui.search = searchInput.value;
+      searchClear.classList.toggle("visible", ui.search.length > 0);
+      render();
+    });
+    searchClear.addEventListener("click", () => {
+      searchInput.value = "";
+      ui.search = "";
+      searchClear.classList.remove("visible");
+      render();
+    });
+
+    document.getElementById("btnOnlyPass").addEventListener("click", function () {
+      ui.onlyPass = !ui.onlyPass;
+      this.classList.toggle("active", ui.onlyPass);
+      render();
+    });
+    document.getElementById("btnOnlyFav").addEventListener("click", function () {
+      ui.onlyFav = !ui.onlyFav;
+      this.classList.toggle("active", ui.onlyFav);
+      render();
+    });
+    document.getElementById("statusFilter").addEventListener("change", function () {
+      ui.status = this.value;
+      render();
+    });
+    document.getElementById("sortSelect").addEventListener("change", function () {
+      ui.sort = this.value;
+      render();
+    });
+    document.getElementById("btnViewMode").addEventListener("click", function () {
+      ui.compact = !ui.compact;
+      this.classList.toggle("active", ui.compact);
+      this.textContent = ui.compact ? "Completa" : "Compacta";
+      render();
+    });
+
+    document.getElementById("btnResetFilters").addEventListener("click", () => {
+      ui.verCom = "Todos";
+      ui.status = "Todos";
+      ui.onlyPass = false;
+      ui.onlyFav = false;
+      ui.search = "";
+      searchInput.value = "";
+      searchClear.classList.remove("visible");
+      document.getElementById("statusFilter").value = "Todos";
+      document.getElementById("btnOnlyPass").classList.remove("active");
+      document.getElementById("btnOnlyFav").classList.remove("active");
+      document.querySelectorAll("#verComFilters .pill").forEach(b => b.classList.toggle("active", b.dataset.vercom === "Todos"));
+      render();
+    });
+
+    // Grid interactions
+    document.getElementById("catalogGrid").addEventListener("click", (e) => {
+      const action = e.target.closest("[data-action]");
+      if (action) {
+        e.stopPropagation();
+        if (action.dataset.action === "watch") toggleWatch(action.dataset.id);
+        if (action.dataset.action === "fav") toggleFav(action.dataset.id);
+        return;
+      }
+      const card = e.target.closest(".card");
+      if (card) openDetailModal(card.dataset.id, false);
+    });
+
+    // Roulette controls
+    document.getElementById("btnRouletteTop").addEventListener("click", spinRoulette);
+    document.getElementById("btnRouletteMobile").addEventListener("click", spinRoulette);
+    document.getElementById("btnReroll").addEventListener("click", spinRoulette);
+
+    document.querySelectorAll("[data-r-vc]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-r-vc]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        ui.rVerCom = btn.dataset.rVc;
+        spinRoulette();
+      });
+    });
+    document.querySelectorAll("[data-r-cat]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-r-cat]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        ui.rCat = btn.dataset.rCat;
+        spinRoulette();
+      });
+    });
+    document.getElementById("rOnlyPass").addEventListener("click", function () {
+      ui.rOnlyPass = !ui.rOnlyPass;
+      this.classList.toggle("active", ui.rOnlyPass);
+      spinRoulette();
+    });
+
+    // Detail modal interactions
+    document.getElementById("closeDetailModal").addEventListener("click", closeAllModals);
+    document.getElementById("detailToggleFav").addEventListener("click", () => ui.activeModalId && toggleFav(ui.activeModalId));
+    document.getElementById("detailToggleWatched").addEventListener("click", () => ui.activeModalId && toggleWatch(ui.activeModalId));
+
+    document.getElementById("detailStars").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-star]");
+      if (!btn || !ui.activeModalId) return;
+      const val = Number(btn.dataset.star);
+      const cur = (userState.overrides[ui.activeModalId] || {}).coupleRating || 0;
+      const next = cur === val ? 0 : val;
+      updateOverride(ui.activeModalId, { coupleRating: next });
+      renderStars(next);
+      render();
+    });
+    document.getElementById("detailVerComEdit").addEventListener("change", function () {
+      if (!ui.activeModalId) return;
+      updateOverride(ui.activeModalId, { verCom: this.value });
+      render();
+      openDetailModal(ui.activeModalId, ui.isRoulette);
+      showToast("Preferência 'Ver com' atualizada");
+    });
+    document.getElementById("detailOndeVerEdit").addEventListener("change", function () {
+      if (!ui.activeModalId) return;
+      updateOverride(ui.activeModalId, { ondeVer: this.value.trim() || "Conferir onde ver" });
+      render();
+      showToast("Onde ver atualizado");
+    });
+    let noteTimer = null;
+    document.getElementById("detailNoteEdit").addEventListener("input", function () {
+      if (!ui.activeModalId) return;
+      const id = ui.activeModalId, val = this.value;
+      userState.overrides[id] = { ...(userState.overrides[id] || {}), coupleNote: val };
+      saveUserState();
+      clearTimeout(noteTimer);
+      noteTimer = setTimeout(() => pushToCloud({ action: "patchOverride", id, patch: { coupleNote: val } }), 700);
+    });
+
+    // Suggest Modal
+    function openSuggestModal() {
+      document.getElementById("suggestForm").style.display = "grid";
+      document.getElementById("suggestSuccessBox").style.display = "none";
+      document.getElementById("fCategory").value = ui.tab === "series" ? "series" : "movies";
+      document.getElementById("suggestModeHint").textContent = getSyncUrl()
+        ? "☁️ Sincronizado com a planilha! Ao salvar, a sugestão aparece automaticamente nos dois celulares (com busca de cartaz no IMDb)."
+        : "Salva na hora no seu app — e você pode enviar no WhatsApp com 1 toque para sincronizar!";
+      document.getElementById("suggestModal").classList.add("open");
+      document.body.style.overflow = "hidden";
+      setTimeout(() => document.getElementById("fTitle").focus(), 60);
+    }
+    document.getElementById("btnSuggest").addEventListener("click", openSuggestModal);
+    document.getElementById("closeSuggestModal").addEventListener("click", closeAllModals);
+    document.getElementById("cancelSuggestModal").addEventListener("click", closeAllModals);
+    document.getElementById("btnCloseAfterSuggest").addEventListener("click", closeAllModals);
+    document.getElementById("btnSuggestAnother").addEventListener("click", openSuggestModal);
+
+    document.getElementById("suggestForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = document.getElementById("fTitle").value.trim();
+      if (!title) return;
+      const category = document.getElementById("fCategory").value;
+      const verCom = document.getElementById("fVerCom").value;
+      const who = document.getElementById("fWho").value;
+      const imdbVal = document.getElementById("fImdb").value;
+      const imdbNum = imdbVal ? parseFloat(imdbVal) : null;
+      const ondeVer = document.getElementById("fOndeVer").value.trim() || "Conferir onde ver";
+      const why = document.getElementById("fWhy").value.trim();
+
+      const item = {
+        id: "custom-" + Date.now(),
+        order: 0, // appear near top!
+        title,
+        originalTitle: "",
+        year: null,
+        cast: "",
+        imdbId: "",
+        category,
+        tipoRaw: category === "series" ? "Série" : "Filme",
+        isDoc: false,
+        status: `Sugestão (${who})`,
+        suggestedBy: who,
+        verCom,
+        imdb: imdbNum,
+        imdbDisplay: imdbNum !== null && !Number.isNaN(imdbNum) ? imdbNum.toFixed(1) : "–",
+        passaCorte: computePassa(category, imdbNum),
+        ondeVer,
+        porQueCombina: why || `Sugerido por ${who}.`,
+        duracao: "",
+        alerta: "",
+        poster: "",
+      };
+
+      const submitBtn = document.getElementById("btnSubmitSuggest");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Salvando...";
+
+      let synced = false;
+      if (getSyncUrl()) {
+        const res = await pushToCloud({ action: "addSuggestion", item });
+        if (res && res.ok && res.item) {
+          Object.assign(item, res.item);
+          synced = true;
+        }
+      }
+
+      userState.customItems.unshift(item);
+      saveUserState();
+      e.target.reset();
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Salvar sugestão";
+      render();
+
+      const waText = `🎬 Sugestão pro Nosso Cinema!\n*${title}* (${item.tipoRaw})\nVer com: ${verCom}` +
+        (ondeVer !== "Conferir onde ver" ? `\nOnde ver: ${ondeVer}` : "") +
+        (why ? `\nMotivo: ${why}` : "");
+      document.getElementById("btnSendWhatsApp").href = `https://wa.me/?text=${encodeURIComponent(waText)}`;
+      document.getElementById("suggestSuccessTitle").textContent = synced
+        ? `✓ "${title}" sincronizado na planilha!`
+        : `✓ "${title}" adicionado à lista!`;
+      document.getElementById("suggestSuccessDesc").textContent = synced
+        ? "Já aparece automaticamente nos dois celulares e na aba 'Para ver' da planilha."
+        : "Ficou salvo neste aparelho. Quer mandar pelo WhatsApp para incluir na lista principal?";
+      document.getElementById("suggestForm").style.display = "none";
+      document.getElementById("suggestSuccessBox").style.display = "flex";
+    });
+
+    // Settings / Sync / Backup Modal
+    function refreshSettingsUi() {
+      const url = getSyncUrl();
+      document.getElementById("syncUrlInput").value = url;
+      document.getElementById("syncConnectedActions").style.display = url ? "flex" : "none";
+    }
+    document.getElementById("btnSettings").addEventListener("click", () => {
+      refreshSettingsUi();
+      document.getElementById("settingsModal").classList.add("open");
+      document.body.style.overflow = "hidden";
+    });
+    document.getElementById("closeSettingsModal").addEventListener("click", closeAllModals);
+
+    document.getElementById("btnSaveSyncUrl").addEventListener("click", async () => {
+      const val = document.getElementById("syncUrlInput").value.trim();
+      if (!val || !val.startsWith("https://script.google.com/")) {
+        showToast("Cole uma URL válida do Google Apps Script (/exec)");
+        return;
+      }
+      localStorage.setItem(SYNC_URL_KEY, val);
+      refreshSettingsUi();
+      await syncFromCloud(false);
+    });
+    document.getElementById("btnSyncNow").addEventListener("click", () => syncFromCloud(false));
+    document.getElementById("btnCopyShareSyncLink").addEventListener("click", async () => {
+      const url = getSyncUrl();
+      const shareUrl = `${window.location.origin}${window.location.pathname}?sync=${encodeURIComponent(url)}`;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        showToast("🔗 Link sincronizado copiado! É só mandar pra ela.");
+      } catch {
+        prompt("Copie o link sincronizado:", shareUrl);
+      }
+    });
+    document.getElementById("btnDisconnectSync").addEventListener("click", () => {
+      localStorage.removeItem(SYNC_URL_KEY);
+      ui.syncOk = false;
+      refreshSettingsUi();
+      updateCounts();
+      showToast("Sincronização desconectada.");
+    });
+
+    document.getElementById("btnExportJson").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(userState, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `nosso-cinema-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup exportado!");
+    });
+    document.getElementById("importJsonInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          userState = { overrides: parsed.overrides || {}, customItems: Array.isArray(parsed.customItems) ? parsed.customItems : [] };
+          saveUserState();
+          closeAllModals();
+          render();
+          showToast("Backup importado!");
+        } catch {
+          showToast("Arquivo de backup inválido.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+    document.getElementById("btnResetStorage").addEventListener("click", () => {
+      if (!confirm("Limpar todas as alterações locais neste aparelho?")) return;
+      userState = { overrides: {}, customItems: [] };
+      saveUserState();
+      closeAllModals();
+      render();
+      showToast("Alterações locais limpas.");
+    });
+
+    // Backdrop & Escape close
+    document.querySelectorAll(".modal-backdrop").forEach(m => {
+      m.addEventListener("click", e => { if (e.target === m) closeAllModals(); });
+    });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeAllModals(); });
+
+    // PWA Install Prompt
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById("btnInstallApp").style.display = "inline-flex";
+    });
+    document.getElementById("btnInstallApp").addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById("btnInstallApp").style.display = "none";
+    });
+
+    // Register Service Worker
+    if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    // Boot
+    render();
+    syncFromCloud(true);
+  </script>
+</body>
+</html>
