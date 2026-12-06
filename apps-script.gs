@@ -1,16 +1,6 @@
 /**
  * Google Apps Script — Sincronização gratuita do App "Nosso Cinema"
- * com a planilha "Filmes e séries: lista de recomendações".
- *
- * COMO ATIVAR (leva ~1 minuto, 100% gratuito):
- * 1. Abra sua planilha no Google Sheets.
- * 2. Vá em Extensões -> Apps Script.
- * 3. Apague o código inicial, cole TODO este arquivo e salve.
- * 4. Clique em "Implantar" -> "Nova implantação".
- *    - Tipo: "App da Web"
- *    - Executar como: "Eu"
- *    - Quem pode acessar: "Qualquer pessoa"
- * 5. Copie a URL gerada (termina em /exec) e cole no botão de Engrenagem (Sincronizar) do app.
+ * com a planilha "Filmes e séries: lista de recomendações" + Busca IMDb v2.
  */
 
 const SYNC_SHEET_NAME = "AppSync";
@@ -45,26 +35,47 @@ function writeState_(state) {
   return state;
 }
 
-function lookupImdb_(query) {
+function resizeImdbImg_(url, width) {
+  if (!url) return "";
+  if (url.indexOf("._V1_.") !== -1) {
+    return url.replace("._V1_.", "._V1_UX" + width + "_.");
+  }
+  return url;
+}
+
+function searchImdbTitles_(query) {
   try {
-    const url = "https://v3.sg.media-imdb.com/suggestion/x/" + encodeURIComponent(query.toLowerCase()) + ".json";
+    const clean = String(query || "").trim();
+    if (!clean) return [];
+    const url = "https://v3.sg.media-imdb.com/suggestion/titles/x/" + encodeURIComponent(clean.toLowerCase()) + ".json";
     const res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
-    if (res.getResponseCode() !== 200) return null;
+    if (res.getResponseCode() !== 200) return [];
     const data = JSON.parse(res.getContentText());
+    const allowed = { movie: 1, tvSeries: 1, tvMiniSeries: 1, tvMovie: 1, tvSpecial: 1, short: 1 };
     const list = (data.d || []).filter(function (c) {
-      return c.id && c.id.indexOf("tt") === 0 && c.i && c.i.imageUrl;
+      if (!c.id || c.id.indexOf("tt") !== 0) return false;
+      if (c.qid && !allowed[c.qid]) return false;
+      return true;
+    }).slice(0, 6);
+
+    return list.map(function (c) {
+      const qid = c.qid || "movie";
+      const isSeries = qid === "tvSeries" || qid === "tvMiniSeries";
+      const rawImg = (c.i && c.i.imageUrl) ? c.i.imageUrl : "";
+      return {
+        imdbId: c.id,
+        title: c.l || "",
+        year: c.y || null,
+        qid: qid,
+        category: isSeries ? "series" : "movies",
+        tipoLabel: qid === "tvMiniSeries" ? "Minissérie" : (isSeries ? "Série" : "Filme"),
+        cast: c.s || "",
+        thumb: resizeImdbImg_(rawImg, 180),
+        poster: resizeImdbImg_(rawImg, 600)
+      };
     });
-    if (!list.length) return null;
-    const top = list[0];
-    return {
-      imdbId: top.id,
-      originalTitle: top.l || "",
-      year: top.y || null,
-      cast: top.s || "",
-      poster: top.i.imageUrl
-    };
   } catch (e) {
-    return null;
+    return [];
   }
 }
 
@@ -75,6 +86,10 @@ function jsonResponse_(obj) {
 }
 
 function doGet(e) {
+  const params = (e && e.parameter) ? e.parameter : {};
+  if (params.action === "searchImdb" && params.q) {
+    return jsonResponse_({ ok: true, results: searchImdbTitles_(params.q) });
+  }
   const state = readState_();
   return jsonResponse_({ ok: true, state: state });
 }
@@ -95,21 +110,23 @@ function doPost(e) {
 
     if (body.action === "addSuggestion" && body.item) {
       const item = body.item;
-      if (!item.poster && item.title) {
-        const found = lookupImdb_(item.title);
-        if (found) {
-          item.poster = found.poster;
-          item.imdbId = item.imdbId || found.imdbId;
-          item.originalTitle = item.originalTitle || found.originalTitle;
-          item.year = item.year || found.year;
-          item.cast = item.cast || found.cast;
+      // Only auto-lookup if user didn't pick one AND didn't opt to skip
+      if (!item.poster && !item.skipImdbLookup && item.title) {
+        const hits = searchImdbTitles_(item.title);
+        if (hits.length && hits[0].poster) {
+          item.poster = hits[0].poster;
+          item.imdbId = item.imdbId || hits[0].imdbId;
+          item.originalTitle = item.originalTitle || hits[0].title;
+          item.year = item.year || hits[0].year;
+          item.cast = item.cast || hits[0].cast;
         }
       }
+      delete item.skipImdbLookup;
       state.customItems = state.customItems || [];
-      state.customItems.push(item);
+      state.customItems.unshift(item);
       writeState_(state);
 
-      // Também registra na aba "Para ver" da planilha!
+      // Também registra na aba "Para ver" da planilha
       try {
         const qsh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(QUEUE_SHEET_NAME);
         if (qsh) {
@@ -132,6 +149,17 @@ function doPost(e) {
       } catch (err) {}
 
       return jsonResponse_({ ok: true, item: item, state: state });
+    }
+
+    if (body.action === "deleteSuggestion" && body.id) {
+      state.customItems = (state.customItems || []).filter(function (it) {
+        return it.id !== body.id;
+      });
+      if (state.overrides && state.overrides[body.id]) {
+        delete state.overrides[body.id];
+      }
+      writeState_(state);
+      return jsonResponse_({ ok: true, state: state });
     }
 
     if (body.action === "replaceState" && body.state) {

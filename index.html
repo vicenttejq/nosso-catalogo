@@ -992,6 +992,98 @@
       color: #a7f3d0;
     }
 
+    /* IMDb Visual Autocomplete */
+    .imdb-search-row {
+      display: flex;
+      gap: 7px;
+      align-items: stretch;
+    }
+    .imdb-search-row .field-input { flex: 1; }
+    .imdb-status {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      min-height: 17px;
+    }
+    .imdb-results {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 270px;
+      overflow-y: auto;
+      padding: 6px;
+      border-radius: 13px;
+      background: #0b0d15;
+      border: 1px solid var(--border-strong);
+      margin-top: 4px;
+    }
+    .imdb-results.open { display: flex; }
+    .imdb-hit {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+      width: 100%;
+    }
+    .imdb-hit:hover {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: var(--pass-border);
+    }
+    .imdb-hit-thumb {
+      width: 40px;
+      height: 60px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #1a1e2e;
+      flex-shrink: 0;
+    }
+    .imdb-hit-thumb-empty {
+      width: 40px;
+      height: 60px;
+      border-radius: 6px;
+      background: #1a1e2e;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .imdb-hit-info { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+    .imdb-hit-title { font-size: 13.5px; font-weight: 750; color: #fff; line-height: 1.25; }
+    .imdb-hit-meta { font-size: 11.5px; color: var(--pass-text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .imdb-hit-cast { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .imdb-picked {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid var(--pass-border);
+      margin-top: 4px;
+    }
+    .imdb-picked.show { display: flex; }
+    .imdb-picked img {
+      width: 48px;
+      height: 72px;
+      border-radius: 7px;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+    }
+    .imdb-picked-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .imdb-picked-badge { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--pass-text); }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -1267,6 +1359,10 @@
               <div class="detail-label">Anotações do casal</div>
               <textarea class="field-textarea" id="detailNoteEdit" placeholder="O que acharam, em qual episódio pararam..."></textarea>
             </div>
+
+            <div id="detailDeleteWrap" style="display:none; padding-top:4px; border-top:1px solid var(--border); justify-content:flex-end;">
+              <button class="btn btn-ghost btn-sm" id="detailDeleteCustom" type="button" style="color:#fca5a5;">🗑 Excluir sugestão</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1284,8 +1380,23 @@
         </p>
         <form id="suggestForm" class="form-grid">
           <div class="form-field full">
-            <label for="fTitle">Nome do filme ou série *</label>
-            <input id="fTitle" class="field-input" required placeholder="Ex.: Ruptura (Severance)" />
+            <label for="fTitle">Nome do filme ou série (busca automática no IMDb) *</label>
+            <div class="imdb-search-row">
+              <input id="fTitle" class="field-input" required autocomplete="off" placeholder="Digite em português ou inglês... Ex.: Ruptura, Barbara, The Bear" />
+              <button type="button" class="btn btn-sm" id="btnImdbSearch">🔍 Buscar</button>
+            </div>
+            <div class="imdb-status" id="imdbSearchStatus">Digite 2+ letras para escolher o cartaz oficial do IMDb.</div>
+            <div class="imdb-results" id="imdbResultsList" role="listbox" aria-label="Resultados do IMDb"></div>
+            <div class="imdb-picked" id="imdbPickedCard">
+              <img id="imdbPickedImg" src="" alt="" />
+              <div class="imdb-picked-info">
+                <span class="imdb-picked-badge">✓ Cartaz oficial selecionado</span>
+                <strong id="imdbPickedTitle" style="font-size:14px; color:#fff;"></strong>
+                <span id="imdbPickedMeta" style="font-size:12px; color:var(--text-secondary);"></span>
+                <span id="imdbPickedCast" style="font-size:11.5px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></span>
+              </div>
+              <button type="button" class="btn btn-sm" id="btnClearImdbPick">Trocar</button>
+            </div>
           </div>
           <div class="form-field">
             <label for="fCategory">Tipo</label>
@@ -1788,12 +1899,8 @@
         const res = await fetch(url, { method: "GET", redirect: "follow" });
         const data = await res.json();
         if (data && data.ok && data.state) {
-          // Merge remote state safely
-          userState.overrides = { ...userState.overrides, ...(data.state.overrides || {}) };
-          const remoteCustom = Array.isArray(data.state.customItems) ? data.state.customItems : [];
-          const byId = new Map();
-          [...userState.customItems, ...remoteCustom].forEach(it => byId.set(it.id, it));
-          userState.customItems = Array.from(byId.values());
+          userState.overrides = data.state.overrides || {};
+          userState.customItems = Array.isArray(data.state.customItems) ? data.state.customItems : [];
           saveUserState();
           ui.syncOk = true;
           render();
@@ -1921,6 +2028,9 @@
       document.getElementById("detailVerComEdit").value = item.verCom || "Tanto faz";
       document.getElementById("detailOndeVerEdit").value = item.ondeVer || "";
       document.getElementById("detailNoteEdit").value = item.coupleNote || "";
+
+      const delWrap = document.getElementById("detailDeleteWrap");
+      delWrap.style.display = item.id.startsWith("custom-") ? "flex" : "none";
 
       document.getElementById("detailModal").classList.add("open");
       document.body.style.overflow = "hidden";
@@ -2132,13 +2242,153 @@
       noteTimer = setTimeout(() => pushToCloud({ action: "patchOverride", id, patch: { coupleNote: val } }), 700);
     });
 
-    // Suggest Modal
+    document.getElementById("detailDeleteCustom").addEventListener("click", async () => {
+      if (!ui.activeModalId || !ui.activeModalId.startsWith("custom-")) return;
+      const item = getAllItems().find(i => i.id === ui.activeModalId);
+      if (!item || !confirm(`Excluir a sugestão "${item.title}" do catálogo?`)) return;
+      const id = item.id;
+      userState.customItems = userState.customItems.filter(it => it.id !== id);
+      delete userState.overrides[id];
+      saveUserState();
+      closeAllModals();
+      render();
+      showToast(`🗑 "${item.title}" excluído`);
+      await pushToCloud({ action: "deleteSuggestion", id });
+    });
+
+    // Suggest Modal + IMDb Visual Autocomplete
+    let pickedImdb = null;
+    let imdbResultsCache = [];
+    let imdbSearchTimer = null;
+    let imdbSearchSeq = 0;
+
+    function resetImdbPicker() {
+      pickedImdb = null;
+      imdbResultsCache = [];
+      document.getElementById("imdbResultsList").innerHTML = "";
+      document.getElementById("imdbResultsList").classList.remove("open");
+      document.getElementById("imdbPickedCard").classList.remove("show");
+      document.getElementById("imdbSearchStatus").textContent = getSyncUrl()
+        ? "Digite 2+ letras para escolher o cartaz oficial do IMDb."
+        : "Modo offline: você pode salvar manualmente sem cartaz.";
+    }
+
+    function selectImdbHit(hit) {
+      pickedImdb = hit;
+      const titleInput = document.getElementById("fTitle");
+      const curVal = titleInput.value.trim();
+      // If user typed a short fragment or matching prefix of the IMDb title, fill full IMDb title;
+      // if they typed a distinct Portuguese title (e.g., "Ruptura" -> "Severance"), keep their display title!
+      if (!curVal || curVal.length < 4 || norm(hit.title).startsWith(norm(curVal))) {
+        titleInput.value = hit.title;
+      }
+      document.getElementById("fCategory").value = hit.category || "movies";
+      document.getElementById("imdbResultsList").classList.remove("open");
+      document.getElementById("imdbSearchStatus").textContent = "";
+
+      const img = document.getElementById("imdbPickedImg");
+      if (hit.thumb || hit.poster) {
+        img.src = hit.thumb || hit.poster;
+        img.style.display = "block";
+      } else {
+        img.style.display = "none";
+      }
+      document.getElementById("imdbPickedTitle").textContent = hit.title;
+      document.getElementById("imdbPickedMeta").textContent = [hit.tipoLabel, hit.year].filter(Boolean).join(" · ");
+      document.getElementById("imdbPickedCast").textContent = hit.cast || "";
+      document.getElementById("imdbPickedCard").classList.add("show");
+    }
+
+    async function runImdbSearch(query) {
+      const url = getSyncUrl();
+      const q = (query || "").trim();
+      const statusEl = document.getElementById("imdbSearchStatus");
+      const listEl = document.getElementById("imdbResultsList");
+      if (!url || q.length < 2) {
+        listEl.classList.remove("open");
+        if (q.length < 2) statusEl.textContent = "Digite 2+ letras para escolher o cartaz oficial do IMDb.";
+        return;
+      }
+      const seq = ++imdbSearchSeq;
+      statusEl.textContent = "Buscando no IMDb...";
+      try {
+        const res = await fetch(`${url}?action=searchImdb&q=${encodeURIComponent(q)}`, { method: "GET", redirect: "follow" });
+        const data = await res.json();
+        if (seq !== imdbSearchSeq) return; // stale response
+        const hits = (data && data.ok && Array.isArray(data.results)) ? data.results : [];
+        imdbResultsCache = hits;
+        if (!hits.length) {
+          listEl.classList.remove("open");
+          statusEl.textContent = "Nenhum título encontrado no IMDb. Tente o nome original ou salve manualmente.";
+          return;
+        }
+        statusEl.textContent = `Escolha o título certo (${hits.length} resultados):`;
+        listEl.innerHTML = hits.map((h, idx) => `
+          <button type="button" class="imdb-hit" data-hit-idx="${idx}" role="option">
+            ${h.thumb
+              ? `<img class="imdb-hit-thumb" src="${esc(h.thumb)}" alt="" loading="lazy" />`
+              : `<div class="imdb-hit-thumb-empty">🎬</div>`}
+            <div class="imdb-hit-info">
+              <div class="imdb-hit-title">${esc(h.title)}</div>
+              <div class="imdb-hit-meta">
+                <span>${esc(h.tipoLabel || "")}</span>
+                ${h.year ? `<span>· ${esc(h.year)}</span>` : ""}
+              </div>
+              ${h.cast ? `<div class="imdb-hit-cast">${esc(h.cast)}</div>` : ""}
+            </div>
+          </button>
+        `).join("");
+        listEl.classList.add("open");
+      } catch (e) {
+        if (seq !== imdbSearchSeq) return;
+        listEl.classList.remove("open");
+        statusEl.textContent = "Não foi possível buscar no IMDb agora. Você pode salvar manualmente.";
+      }
+    }
+
+    document.getElementById("fTitle").addEventListener("input", function () {
+      if (pickedImdb) {
+        // User edited title manually after picking; keep pick if still valid, or allow re-search via button
+        return;
+      }
+      clearTimeout(imdbSearchTimer);
+      const val = this.value.trim();
+      if (val.length < 2) {
+        document.getElementById("imdbResultsList").classList.remove("open");
+        document.getElementById("imdbSearchStatus").textContent = "Digite 2+ letras para escolher o cartaz oficial do IMDb.";
+        return;
+      }
+      imdbSearchTimer = setTimeout(() => runImdbSearch(val), 420);
+    });
+
+    document.getElementById("btnImdbSearch").addEventListener("click", () => {
+      pickedImdb = null;
+      document.getElementById("imdbPickedCard").classList.remove("show");
+      runImdbSearch(document.getElementById("fTitle").value);
+    });
+
+    document.getElementById("btnClearImdbPick").addEventListener("click", () => {
+      resetImdbPicker();
+      const val = document.getElementById("fTitle").value.trim();
+      document.getElementById("fTitle").focus();
+      if (val.length >= 2) runImdbSearch(val);
+    });
+
+    document.getElementById("imdbResultsList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-hit-idx]");
+      if (!btn) return;
+      const hit = imdbResultsCache[Number(btn.dataset.hitIdx)];
+      if (hit) selectImdbHit(hit);
+    });
+
     function openSuggestModal() {
+      document.getElementById("suggestForm").reset();
+      resetImdbPicker();
       document.getElementById("suggestForm").style.display = "grid";
       document.getElementById("suggestSuccessBox").style.display = "none";
       document.getElementById("fCategory").value = ui.tab === "series" ? "series" : "movies";
       document.getElementById("suggestModeHint").textContent = getSyncUrl()
-        ? "☁️ Sincronizado com a planilha! Ao salvar, a sugestão aparece automaticamente nos dois celulares (com busca de cartaz no IMDb)."
+        ? "☁️ Sincronizado ao vivo! Digite o nome, escolha o cartaz oficial no IMDb e salve para aparecer nos dois celulares."
         : "Salva na hora no seu app — e você pode enviar no WhatsApp com 1 toque para sincronizar!";
       document.getElementById("suggestModal").classList.add("open");
       document.body.style.overflow = "hidden";
@@ -2164,12 +2414,12 @@
 
       const item = {
         id: "custom-" + Date.now(),
-        order: 0, // appear near top!
+        order: 0,
         title,
-        originalTitle: "",
-        year: null,
-        cast: "",
-        imdbId: "",
+        originalTitle: pickedImdb ? (pickedImdb.title || "") : "",
+        year: pickedImdb ? (pickedImdb.year || null) : null,
+        cast: pickedImdb ? (pickedImdb.cast || "") : "",
+        imdbId: pickedImdb ? (pickedImdb.imdbId || "") : "",
         category,
         tipoRaw: category === "series" ? "Série" : "Filme",
         isDoc: false,
@@ -2183,7 +2433,8 @@
         porQueCombina: why || `Sugerido por ${who}.`,
         duracao: "",
         alerta: "",
-        poster: "",
+        poster: pickedImdb ? (pickedImdb.poster || pickedImdb.thumb || "") : "",
+        skipImdbLookup: !pickedImdb,
       };
 
       const submitBtn = document.getElementById("btnSubmitSuggest");
@@ -2198,10 +2449,12 @@
           synced = true;
         }
       }
+      delete item.skipImdbLookup;
 
       userState.customItems.unshift(item);
       saveUserState();
       e.target.reset();
+      resetImdbPicker();
       submitBtn.disabled = false;
       submitBtn.textContent = "Salvar sugestão";
       render();
