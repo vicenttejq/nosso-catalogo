@@ -2256,14 +2256,14 @@
       this.textContent = "Buscando...";
       try {
         const q = item.originalTitle || item.title;
-        const details = await fetchCloudDetails(item.imdbId || "", q, item.year || "");
+        const details = await fetchCloudDetails(item.imdbId || "", q, item.year || "", item.category || "movies");
         if (details && details.ondeVer) {
           document.getElementById("detailOndeVerEdit").value = details.ondeVer;
           updateOverride(item.id, { ondeVer: details.ondeVer });
           render();
           showToast(`📺 ${details.ondeVer}`);
         } else {
-          showToast("Atualize o Apps Script para v3 para pesquisar onde ver.");
+          showToast("Não foi possível identificar onde assistir.");
         }
       } catch {
         showToast("Não foi possível consultar onde assistir agora.");
@@ -2313,15 +2313,100 @@
     let detailsSeq = 0;
     let lastAutoSynopsis = "";
 
-    async function fetchCloudDetails(imdbId, query, year) {
-      const url = getSyncUrl();
-      if (!url) return null;
-      const params = new URLSearchParams({ action: "getDetails", q: query || "" });
-      if (imdbId) params.set("imdbId", imdbId);
-      if (year) params.set("year", String(year));
-      const res = await fetch(`${url}?${params.toString()}`, { method: "GET", redirect: "follow" });
-      const data = await res.json();
-      return (data && data.ok && data.details) ? data.details : null;
+    function normalizeProviderName(name) {
+      let s = String(name || "").trim();
+      s = s.replace(/\s+Standard with Ads$/i, "").replace(/\s+with Ads$/i, "");
+      if (/^Amazon Prime Video$/i.test(s)) return "Prime Video";
+      if (/^Disney Plus$/i.test(s)) return "Disney+";
+      if (/^Paramount Plus$/i.test(s)) return "Paramount+";
+      if (/^Apple TV$/i.test(s)) return "Apple TV+";
+      if (/^Apple TV Store$/i.test(s)) return "Apple TV";
+      if (/^Amazon Video$/i.test(s)) return "Prime Video";
+      if (/^Google Play Movies$/i.test(s)) return "Google Play";
+      return s;
+    }
+
+    function formatWatchHubStreams(streams) {
+      if (!Array.isArray(streams) || !streams.length) {
+        return "Sem streaming no Brasil (Stremio)";
+      }
+      const subList = [];
+      const rentList = [];
+      const pushUnique = (arr, v) => { if (v && !arr.includes(v)) arr.push(v); };
+
+      const isSub = (t) => /subscription|free|ads/i.test(String(t || ""));
+      const isRent = (t) => /rent|buy/i.test(String(t || ""));
+
+      // Direct subscription providers first
+      streams.filter(s => isSub(s.title) && !/Amazon Channel|Apple TV Channel/i.test(s.name || "")).forEach(s => {
+        pushUnique(subList, normalizeProviderName(s.name));
+      });
+      // Then add-on channels only if base provider not already listed
+      streams.filter(s => isSub(s.title) && /Amazon Channel|Apple TV Channel/i.test(s.name || "")).forEach(s => {
+        const base = normalizeProviderName(String(s.name || "").replace(/\s+(Amazon|Apple TV) Channel$/i, "").trim());
+        if (!subList.includes(base)) {
+          pushUnique(subList, normalizeProviderName(s.name));
+        }
+      });
+
+      if (subList.length) return subList.slice(0, 4).join(", ");
+
+      streams.filter(s => isRent(s.title)).forEach(s => {
+        pushUnique(rentList, normalizeProviderName(s.name));
+      });
+      if (rentList.length) return `Aluguel: ${rentList.slice(0, 3).join(", ")} (ou Stremio)`;
+
+      return "Sem streaming no Brasil (Stremio)";
+    }
+
+    function formatCinemetaDuration(meta, isSeries) {
+      if (isSeries) {
+        const videos = Array.isArray(meta.videos) ? meta.videos : [];
+        const seasons = new Set(videos.map(v => Number(v.season || 0)).filter(n => n > 0));
+        if (seasons.size > 0) return seasons.size === 1 ? "1 temporada" : `${seasons.size} temporadas`;
+        if (meta.runtime) return `~${meta.runtime}/ep`;
+        return "";
+      }
+      const m = String(meta.runtime || "").match(/(\d+)/);
+      if (m) {
+        const mins = parseInt(m[1], 10);
+        if (mins >= 60) {
+          const h = Math.floor(mins / 60);
+          const r = mins % 60;
+          return `${h}h${r < 10 ? "0" + r : r}`;
+        }
+        return `${mins} min`;
+      }
+      return meta.runtime || "";
+    }
+
+    async function fetchCloudDetails(imdbId, query, year, category = "movies") {
+      if (!imdbId) return null;
+      const isSeries = category === "series";
+      const type = isSeries ? "series" : "movie";
+      const metaUrl = `https://v3-cinemeta.strem.io/meta/${type}/${encodeURIComponent(imdbId)}.json`;
+      const whPath = isSeries ? `series/${encodeURIComponent(imdbId)}:1:1.json` : `movie/${encodeURIComponent(imdbId)}.json`;
+      const whUrl = `https://watchhub.strem.io/stream/${whPath}`;
+
+      const [metaRes, whRes] = await Promise.allSettled([
+        fetch(metaUrl).then(r => r.ok ? r.json() : null),
+        fetch(whUrl).then(r => r.ok ? r.json() : null)
+      ]);
+
+      const meta = (metaRes.status === "fulfilled" && metaRes.value && metaRes.value.meta) ? metaRes.value.meta : null;
+      const whStreams = (whRes.status === "fulfilled" && whRes.value && Array.isArray(whRes.value.streams)) ? whRes.value.streams : null;
+
+      if (!meta && !whStreams) return null;
+
+      const scoreRaw = meta && meta.imdbRating ? parseFloat(String(meta.imdbRating)) : null;
+      return {
+        imdbId,
+        officialTitle: meta && meta.name ? meta.name : "",
+        imdbScore: (scoreRaw !== null && !Number.isNaN(scoreRaw)) ? scoreRaw : null,
+        synopsis: meta && meta.description ? meta.description : "",
+        duracao: meta ? formatCinemetaDuration(meta, isSeries) : "",
+        ondeVer: whStreams !== null ? formatWatchHubStreams(whStreams) : "Sem streaming no Brasil (Stremio)",
+      };
     }
 
     function resetImdbPicker() {
@@ -2366,14 +2451,17 @@
 
       const seq = ++detailsSeq;
       try {
-        const details = await fetchCloudDetails(hit.imdbId, hit.title, hit.year);
+        const details = await fetchCloudDetails(hit.imdbId, hit.title, hit.year, hit.category);
         if (seq !== detailsSeq) return;
         if (!details) {
-          detStatus.style.color = "var(--alert-text)";
-          detStatus.textContent = "Cartaz selecionado! Atualize o Apps Script (v3) para preencher nota, sinopse e onde ver automaticamente.";
+          detStatus.style.color = "var(--text-muted)";
+          detStatus.textContent = "✓ Cartaz selecionado! (Você pode completar os campos manualmente.)";
           return;
         }
         const filled = [];
+        if (details.officialTitle) {
+          document.getElementById("fTitle").value = details.officialTitle;
+        }
         if (details.imdbScore !== null && details.imdbScore !== undefined) {
           document.getElementById("fImdb").value = Number(details.imdbScore).toFixed(1);
           filled.push(`IMDb ${Number(details.imdbScore).toFixed(1)}`);
