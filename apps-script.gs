@@ -1,6 +1,7 @@
 /**
  * Google Apps Script — Sincronização gratuita do App "Nosso Cinema"
- * com a planilha "Filmes e séries: lista de recomendações" + Busca IMDb v2.
+ * com a planilha "Filmes e séries: lista de recomendações"
+ * v3: Autocomplete IMDb + Detalhes (nota IMDb, sinopse, duração, onde ver no Brasil/Stremio) + Editar/Excluir sugestão.
  */
 
 const SYNC_SHEET_NAME = "AppSync";
@@ -79,6 +80,180 @@ function searchImdbTitles_(query) {
   }
 }
 
+function normalizeProviderName_(name) {
+  var s = String(name || "").trim();
+  s = s.replace(/\s+Standard with Ads$/i, "");
+  s = s.replace(/\s+with Ads$/i, "");
+  if (/^Amazon Prime Video$/i.test(s)) return "Prime Video";
+  if (/^Disney Plus$/i.test(s)) return "Disney+";
+  if (/^Paramount Plus$/i.test(s)) return "Paramount+";
+  if (/^Apple TV$/i.test(s)) return "Apple TV+";
+  if (/^Apple TV Store$/i.test(s)) return "Apple TV";
+  if (/^Amazon Video$/i.test(s)) return "Prime Video";
+  if (/^Google Play Movies$/i.test(s)) return "Google Play";
+  return s;
+}
+
+function formatBrazilOffers_(offers) {
+  if (!offers || !offers.length) {
+    return "Sem streaming no Brasil (Stremio)";
+  }
+  var streamSet = [];
+  var rentSet = [];
+
+  function pushUnique(arr, val) {
+    if (!val) return;
+    if (arr.indexOf(val) === -1) arr.push(val);
+  }
+
+  // First pass: non-channel direct streaming providers, then channels
+  var flatOffers = offers.filter(function (o) {
+    return o.monetizationType === "FLATRATE" || o.monetizationType === "FREE" || o.monetizationType === "ADS";
+  });
+  flatOffers.forEach(function (o) {
+    var raw = o.package && o.package.clearName ? o.package.clearName : "";
+    if (!raw || /Amazon Channel|Apple TV Channel/i.test(raw)) return;
+    pushUnique(streamSet, normalizeProviderName_(raw));
+  });
+  flatOffers.forEach(function (o) {
+    var raw = o.package && o.package.clearName ? o.package.clearName : "";
+    if (!raw || !/Amazon Channel|Apple TV Channel/i.test(raw)) return;
+    var base = raw.replace(/\s+(Amazon|Apple TV) Channel$/i, "").trim();
+    var normBase = normalizeProviderName_(base);
+    if (streamSet.indexOf(normBase) === -1) {
+      pushUnique(streamSet, normalizeProviderName_(raw));
+    }
+  });
+
+  if (streamSet.length) {
+    return streamSet.slice(0, 4).join(", ");
+  }
+
+  offers.forEach(function (o) {
+    if (o.monetizationType === "RENT" || o.monetizationType === "BUY") {
+      var raw = o.package && o.package.clearName ? o.package.clearName : "";
+      pushUnique(rentSet, normalizeProviderName_(raw));
+    }
+  });
+
+  if (rentSet.length) {
+    return "Aluguel: " + rentSet.slice(0, 3).join(", ") + " (ou Stremio)";
+  }
+
+  return "Sem streaming no Brasil (Stremio)";
+}
+
+function formatRuntime_(minutes, seasons, isSeries) {
+  if (isSeries) {
+    if (seasons && seasons > 0) {
+      return seasons === 1 ? "1 temporada" : (seasons + " temporadas");
+    }
+    if (minutes && minutes > 0) return "~" + minutes + " min/ep";
+    return "";
+  }
+  if (!minutes || minutes <= 0) return "";
+  var h = Math.floor(minutes / 60);
+  var m = minutes % 60;
+  if (h > 0) return h + "h" + (m < 10 ? "0" + m : m);
+  return m + " min";
+}
+
+function fetchTitleDetails_(imdbId, query, yearHint) {
+  var result = {
+    imdbId: imdbId || "",
+    imdbScore: null,
+    synopsis: "",
+    duracao: "",
+    ondeVer: "Sem streaming no Brasil (Stremio)",
+    originalTitle: "",
+    ptTitle: "",
+    foundInJustWatch: false
+  };
+
+  var searchStr = String(query || "").trim();
+  if (!searchStr) return result;
+
+  try {
+    var gql = {
+      operationName: "GetSearchTitles",
+      variables: {
+        searchTitlesFilter: { searchQuery: searchStr },
+        country: "BR",
+        language: "pt",
+        first: 10
+      },
+      query: "query GetSearchTitles($searchTitlesFilter: TitleFilter!, $country: Country!, $language: Language!, $first: Int!) { " +
+        "popularTitles(country: $country, filter: $searchTitlesFilter, first: $first) { " +
+          "edges { node { " +
+            "objectType " +
+            "... on Show { totalSeasonCount } " +
+            "content(country: $country, language: $language) { " +
+              "title originalTitle originalReleaseYear shortDescription runtime " +
+              "externalIds { imdbId } " +
+              "scoring { imdbScore } " +
+            "} " +
+            "offers(country: $country, platform: WEB) { " +
+              "monetizationType package { clearName } " +
+            "} " +
+          "} } " +
+        "} " +
+      "}"
+    };
+
+    var res = UrlFetchApp.fetch("https://apis.justwatch.com/graphql", {
+      method: "post",
+      contentType: "application/json",
+      payload: JSON.stringify(gql),
+      muteHttpExceptions: true
+    });
+
+    if (res.getResponseCode() === 200) {
+      var data = JSON.parse(res.getContentText());
+      var edges = (data && data.data && data.data.popularTitles && data.data.popularTitles.edges) ? data.data.popularTitles.edges : [];
+      var match = null;
+
+      if (imdbId) {
+        for (var i = 0; i < edges.length; i++) {
+          var n = edges[i].node;
+          if (n && n.content && n.content.externalIds && n.content.externalIds.imdbId === imdbId) {
+            match = n;
+            break;
+          }
+        }
+      }
+
+      if (!match && yearHint) {
+        var yNum = Number(yearHint);
+        for (var j = 0; j < edges.length; j++) {
+          var n2 = edges[j].node;
+          if (n2 && n2.content && Math.abs(Number(n2.content.originalReleaseYear || 0) - yNum) <= 1) {
+            match = n2;
+            break;
+          }
+        }
+      }
+
+      if (match && match.content) {
+        var c = match.content;
+        var isSeries = match.objectType === "SHOW";
+        result.foundInJustWatch = true;
+        result.ptTitle = c.title || "";
+        result.originalTitle = c.originalTitle || "";
+        if (c.scoring && c.scoring.imdbScore !== null && c.scoring.imdbScore !== undefined) {
+          result.imdbScore = Math.round(Number(c.scoring.imdbScore) * 10) / 10;
+        }
+        result.synopsis = c.shortDescription || "";
+        result.duracao = formatRuntime_(c.runtime, match.totalSeasonCount, isSeries);
+        result.ondeVer = formatBrazilOffers_(match.offers || []);
+      }
+    }
+  } catch (e) {
+    // Keep graceful defaults
+  }
+
+  return result;
+}
+
 function jsonResponse_(obj) {
   return ContentService
     .createTextOutput(JSON.stringify(obj))
@@ -90,8 +265,47 @@ function doGet(e) {
   if (params.action === "searchImdb" && params.q) {
     return jsonResponse_({ ok: true, results: searchImdbTitles_(params.q) });
   }
+  if (params.action === "getDetails" && (params.q || params.imdbId)) {
+    return jsonResponse_({ ok: true, details: fetchTitleDetails_(params.imdbId || "", params.q || "", params.year || "") });
+  }
   const state = readState_();
   return jsonResponse_({ ok: true, state: state });
+}
+
+function syncRowToQueueSheet_(item, previousTitle) {
+  try {
+    const qsh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(QUEUE_SHEET_NAME);
+    if (!qsh) return;
+    const tipo = item.category === "series" ? "Série" : "Filme";
+    const status = item.status || (item.suggestedBy ? ("Sugestão (" + item.suggestedBy + ")") : "Sugestão");
+    const passa = item.passaCorte ? "Passa" : (item.imdb ? "Abaixo" : "");
+    const rowVals = [
+      item.title,
+      tipo,
+      status,
+      item.verCom || "Juntos",
+      item.imdb !== null && item.imdb !== undefined ? item.imdb : "",
+      passa,
+      item.ondeVer || "Conferir onde ver",
+      item.porQueCombina || "",
+      item.duracao || "",
+      item.alerta || ""
+    ];
+
+    if (previousTitle) {
+      const lastRow = qsh.getLastRow();
+      if (lastRow >= 2) {
+        const titles = qsh.getRange(2, 1, lastRow - 1, 1).getValues();
+        for (var i = titles.length - 1; i >= 0; i--) {
+          if (String(titles[i][0]).trim() === String(previousTitle).trim()) {
+            qsh.getRange(i + 2, 1, 1, rowVals.length).setValues([rowVals]);
+            return;
+          }
+        }
+      }
+    }
+    qsh.appendRow(rowVals);
+  } catch (err) {}
 }
 
 function doPost(e) {
@@ -110,7 +324,6 @@ function doPost(e) {
 
     if (body.action === "addSuggestion" && body.item) {
       const item = body.item;
-      // Only auto-lookup if user didn't pick one AND didn't opt to skip
       if (!item.poster && !item.skipImdbLookup && item.title) {
         const hits = searchImdbTitles_(item.title);
         if (hits.length && hits[0].poster) {
@@ -125,30 +338,28 @@ function doPost(e) {
       state.customItems = state.customItems || [];
       state.customItems.unshift(item);
       writeState_(state);
-
-      // Também registra na aba "Para ver" da planilha
-      try {
-        const qsh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(QUEUE_SHEET_NAME);
-        if (qsh) {
-          const tipo = item.category === "series" ? "Série" : "Filme";
-          const status = item.suggestedBy ? ("Sugestão (" + item.suggestedBy + ")") : "Sugestão";
-          const passa = item.passaCorte ? "Passa" : (item.imdb ? "Abaixo" : "");
-          qsh.appendRow([
-            item.title,
-            tipo,
-            status,
-            item.verCom || "Juntos",
-            item.imdb || "",
-            passa,
-            item.ondeVer || "Conferir onde ver",
-            item.porQueCombina || "",
-            item.duracao || "",
-            item.alerta || ""
-          ]);
-        }
-      } catch (err) {}
-
+      syncRowToQueueSheet_(item, null);
       return jsonResponse_({ ok: true, item: item, state: state });
+    }
+
+    if (body.action === "updateSuggestion" && body.item && body.item.id) {
+      state.customItems = state.customItems || [];
+      var prevTitle = body.previousTitle || "";
+      var updated = false;
+      for (var i = 0; i < state.customItems.length; i++) {
+        if (state.customItems[i].id === body.item.id) {
+          if (!prevTitle) prevTitle = state.customItems[i].title;
+          state.customItems[i] = Object.assign({}, state.customItems[i], body.item);
+          updated = true;
+          break;
+        }
+      }
+      if (!updated) {
+        state.customItems.unshift(body.item);
+      }
+      writeState_(state);
+      syncRowToQueueSheet_(body.item, prevTitle);
+      return jsonResponse_({ ok: true, item: body.item, state: state });
     }
 
     if (body.action === "deleteSuggestion" && body.id) {

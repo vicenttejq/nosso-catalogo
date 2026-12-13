@@ -1,4 +1,4 @@
-const CACHE_NAME = "nosso-cinema-v3";
+const CACHE_NAME = "nosso-cinema-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
