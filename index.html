@@ -455,9 +455,9 @@
       border-color: rgba(255, 255, 255, 0.36);
       color: #fff;
     }
-    .pill[data-vercom="Juntos"].active { background: var(--juntos-bg); border-color: var(--juntos-border); color: var(--juntos-text); }
-    .pill[data-vercom="Sozinho"].active { background: var(--sozinho-bg); border-color: var(--sozinho-border); color: var(--sozinho-text); }
-    .pill[data-vercom="Tanto faz"].active { background: var(--tantofaz-bg); border-color: var(--tantofaz-border); color: var(--tantofaz-text); }
+    .pill[data-vercom="Casal"].active { background: var(--juntos-bg); border-color: var(--juntos-border); color: var(--juntos-text); }
+    .pill[data-vercom="Sozinho(a)"].active { background: var(--sozinho-bg); border-color: var(--sozinho-border); color: var(--sozinho-text); }
+    .pill[data-vercom="Família"].active { background: var(--tantofaz-bg); border-color: var(--tantofaz-border); color: var(--tantofaz-text); }
     .pill.pass-toggle.active { background: var(--pass-bg); border-color: var(--pass-border); color: var(--pass-text); }
     .pill .mini-count { opacity: 0.72; font-size: 11px; }
 
@@ -1143,7 +1143,7 @@
       <nav class="desktop-tabs" role="tablist" aria-label="Navegação principal">
         <button class="tab-btn active" data-tab="movies" type="button">Filmes <span class="tab-count" id="dCountMovies">0</span></button>
         <button class="tab-btn" data-tab="series" type="button">Séries <span class="tab-count" id="dCountSeries">0</span></button>
-        <button class="tab-btn" data-tab="juntos" type="button">♥ Juntos <span class="tab-count" id="dCountJuntos">0</span></button>
+        <button class="tab-btn" data-tab="juntos" type="button">♥ Casal <span class="tab-count" id="dCountJuntos">0</span></button>
         <button class="tab-btn" data-tab="watched" type="button">Já vimos <span class="tab-count" id="dCountWatched">0</span></button>
       </nav>
 
@@ -1191,9 +1191,9 @@
       <div class="pills-row" id="queueFiltersBar">
         <div class="filter-group" id="verComFilters">
           <button class="pill active" data-vercom="Todos" type="button">Todos <span class="mini-count" data-vc-count="Todos"></span></button>
-          <button class="pill" data-vercom="Juntos" type="button">♥ Juntos <span class="mini-count" data-vc-count="Juntos"></span></button>
-          <button class="pill" data-vercom="Sozinho" type="button">Sozinho <span class="mini-count" data-vc-count="Sozinho"></span></button>
-          <button class="pill" data-vercom="Tanto faz" type="button">Tanto faz <span class="mini-count" data-vc-count="Tanto faz"></span></button>
+          <button class="pill" data-vercom="Família" type="button">✦ Família <span class="mini-count" data-vc-count="Família"></span></button>
+          <button class="pill" data-vercom="Casal" type="button">♥ Casal <span class="mini-count" data-vc-count="Casal"></span></button>
+          <button class="pill" data-vercom="Sozinho(a)" type="button">Sozinho(a) <span class="mini-count" data-vc-count="Sozinho(a)"></span></button>
         </div>
 
         <div class="filter-group">
@@ -1265,7 +1265,7 @@
       </button>
       <button class="bnav-btn" data-tab="juntos" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-        Juntos
+        Casal
       </button>
       <button class="bnav-btn bnav-dice" id="btnRouletteMobile" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>
@@ -1287,8 +1287,8 @@
           <button class="btn btn-gold btn-sm" id="btnReroll" type="button">Sortear outro 🎲</button>
         </div>
         <div class="roulette-filters">
-          <button class="pill active" data-r-vc="Juntos" type="button">♥ Juntos</button>
-          <button class="pill" data-r-vc="Juntos+Tanto" type="button">Juntos + Tanto faz</button>
+          <button class="pill active" data-r-vc="Família" type="button">✦ Família</button>
+          <button class="pill" data-r-vc="Casal" type="button">♥ Casal</button>
           <button class="pill" data-r-vc="Todos" type="button">Qualquer</button>
           <button class="pill active" data-r-cat="all" type="button">Filmes e Séries</button>
           <button class="pill" data-r-cat="movies" type="button">Só Filmes</button>
@@ -1343,9 +1343,9 @@
               <div style="min-width:155px; flex:1; max-width:220px;">
                 <div class="detail-label">Ver com</div>
                 <select class="field-select" id="detailVerComEdit">
-                  <option value="Juntos">Juntos</option>
-                  <option value="Sozinho">Sozinho</option>
-                  <option value="Tanto faz">Tanto faz</option>
+                  <option value="Família">Família</option>
+                  <option value="Casal">Casal</option>
+                  <option value="Sozinho(a)">Sozinho(a)</option>
                 </select>
               </div>
             </div>
@@ -1413,9 +1413,9 @@
           <div class="form-field">
             <label for="fVerCom">Ver com</label>
             <select id="fVerCom" class="field-select">
-              <option value="Juntos">Juntos ♥</option>
-              <option value="Tanto faz">Tanto faz</option>
-              <option value="Sozinho">Sozinho</option>
+              <option value="Família">Família</option>
+              <option value="Casal">Casal ♥</option>
+              <option value="Sozinho(a)">Sozinho(a)</option>
             </select>
           </div>
           <div class="form-field">
@@ -1575,7 +1575,7 @@
       heroIndex: 0,
       activeModalId: null,
       isRoulette: false,
-      rVerCom: "Juntos",     // Juntos | Juntos+Tanto | Todos
+      rVerCom: "Família",    // Família | Casal | Todos
       rCat: "all",           // all | movies | series
       rOnlyPass: true,
       syncOk: false,
@@ -1596,10 +1596,18 @@
       return category === "series" ? Number(imdb) >= 8.0 : Number(imdb) >= 7.0;
     }
 
+    function normalizeVerCom(vc) {
+      const n = norm(vc);
+      if (n === "casal" || n === "juntos") return "Casal";
+      if (n.startsWith("sozinho")) return "Sozinho(a)";
+      return "Família";
+    }
+
     function getAllItems() {
       return [...BASE_CATALOG, ...userState.customItems].map(item => {
         const ov = userState.overrides[item.id] || {};
-        const verCom = ov.verCom !== undefined ? ov.verCom : item.verCom;
+        const rawVc = ov.verCom !== undefined ? ov.verCom : item.verCom;
+        const verCom = normalizeVerCom(rawVc);
         const ondeVer = ov.ondeVer !== undefined ? ov.ondeVer : item.ondeVer;
         return {
           ...item,
@@ -1624,15 +1632,15 @@
 
     function verComClass(vc) {
       const n = norm(vc);
-      if (n === "juntos") return "vercom-juntos";
-      if (n === "sozinho") return "vercom-sozinho";
+      if (n === "casal" || n === "juntos") return "vercom-juntos";
+      if (n.startsWith("sozinho")) return "vercom-sozinho";
       return "vercom-tantofaz";
     }
     function verComIcon(vc) {
       const n = norm(vc);
-      if (n === "juntos") return "♥";
-      if (n === "sozinho") return "●";
-      return "◈";
+      if (n === "casal" || n === "juntos") return "♥";
+      if (n.startsWith("sozinho")) return "●";
+      return "✦";
     }
 
     function statusChipHtml(status) {
@@ -1656,7 +1664,7 @@
 
     function itemsForTab(all, tab) {
       if (tab === "watched") return all.filter(i => i.watched);
-      if (tab === "juntos") return all.filter(i => !i.watched && norm(i.verCom) === "juntos");
+      if (tab === "juntos") return all.filter(i => !i.watched && norm(i.verCom) === "casal");
       return all.filter(i => !i.watched && i.category === tab);
     }
 
@@ -1725,7 +1733,7 @@
       const kicker = pick.status === "Vendo"
         ? "▶ Continuar assistindo"
         : ui.tab === "juntos"
-          ? "♥ Sugestão para ver juntos"
+          ? "♥ Sugestão para o casal"
           : pick.status === "Quero ver"
             ? "★ No topo da lista"
             : "★ Destaque da fila";
@@ -1747,26 +1755,26 @@
       const all = getAllItems();
       const movies = all.filter(i => !i.watched && i.category === "movies");
       const series = all.filter(i => !i.watched && i.category === "series");
-      const juntos = all.filter(i => !i.watched && norm(i.verCom) === "juntos");
+      const casal = all.filter(i => !i.watched && norm(i.verCom) === "casal");
       const watched = all.filter(i => i.watched);
 
       document.getElementById("dCountMovies").textContent = movies.length;
       document.getElementById("dCountSeries").textContent = series.length;
-      document.getElementById("dCountJuntos").textContent = juntos.length;
+      document.getElementById("dCountJuntos").textContent = casal.length;
       document.getElementById("dCountWatched").textContent = watched.length + BASE_HISTORY.length;
 
       const syncUrl = getSyncUrl();
       const syncLabel = syncUrl
         ? `<span class="sync-dot ${ui.syncOk ? "live" : ""}"></span>${ui.syncOk ? "Sincronizado" : "Conectado"}`
-        : `${movies.length + series.length} na fila · ${juntos.length} juntos`;
+        : `${movies.length + series.length} na fila · ${casal.length} casal`;
       document.getElementById("headerStats").innerHTML = syncLabel;
 
       const tabBase = itemsForTab(all, ui.tab);
       const vcCounts = {
         "Todos": tabBase.length,
-        "Juntos": tabBase.filter(i => i.verCom === "Juntos").length,
-        "Sozinho": tabBase.filter(i => i.verCom === "Sozinho").length,
-        "Tanto faz": tabBase.filter(i => i.verCom === "Tanto faz").length,
+        "Família": tabBase.filter(i => i.verCom === "Família").length,
+        "Casal": tabBase.filter(i => i.verCom === "Casal").length,
+        "Sozinho(a)": tabBase.filter(i => i.verCom === "Sozinho(a)").length,
       };
       document.querySelectorAll("[data-vc-count]").forEach(el => {
         el.textContent = `(${vcCounts[el.getAttribute("data-vc-count")] ?? 0})`;
@@ -1887,7 +1895,7 @@
       const empty = document.getElementById("emptyState");
       grid.classList.toggle("compact", ui.compact);
 
-      const labelMap = { movies: "filmes", series: "séries", juntos: "títulos para ver juntos", watched: "assistidos no app" };
+      const labelMap = { movies: "filmes", series: "séries", juntos: "títulos para o casal", watched: "assistidos no app" };
       document.getElementById("resultsSummary").textContent = `Mostrando ${items.length} ${labelMap[ui.tab]}`;
 
       if (!items.length) {
@@ -2039,7 +2047,7 @@
       btnWatch.className = `btn btn-sm ${item.watched ? "btn-primary" : ""}`;
 
       renderStars(item.coupleRating || 0);
-      document.getElementById("detailVerComEdit").value = item.verCom || "Tanto faz";
+      document.getElementById("detailVerComEdit").value = normalizeVerCom(item.verCom);
       document.getElementById("detailOndeVerEdit").value = item.ondeVer || "";
       document.getElementById("detailNoteEdit").value = item.coupleNote || "";
 
@@ -2065,8 +2073,8 @@
 
     function spinRoulette() {
       let pool = getAllItems().filter(i => !i.watched);
-      if (ui.rVerCom === "Juntos") pool = pool.filter(i => norm(i.verCom) === "juntos");
-      else if (ui.rVerCom === "Juntos+Tanto") pool = pool.filter(i => ["juntos", "tanto faz"].includes(norm(i.verCom)));
+      if (ui.rVerCom === "Família") pool = pool.filter(i => norm(i.verCom) === "familia");
+      else if (ui.rVerCom === "Casal") pool = pool.filter(i => norm(i.verCom) === "casal");
 
       if (ui.rCat === "movies") pool = pool.filter(i => i.category === "movies");
       else if (ui.rCat === "series") pool = pool.filter(i => i.category === "series");
@@ -2608,7 +2616,7 @@
 
       document.getElementById("fTitle").value = item.title || "";
       document.getElementById("fCategory").value = item.category || "movies";
-      document.getElementById("fVerCom").value = item.verCom || "Juntos";
+      document.getElementById("fVerCom").value = normalizeVerCom(item.verCom);
       const familyOptions = ["Vicentte", "Aline", "Victoria", "Verônica"];
       const legacyMap = { "Ele": "Vicentte", "Ela": "Aline", "Casal": "Vicentte" };
       const mappedWho = legacyMap[item.suggestedBy] || item.suggestedBy;
