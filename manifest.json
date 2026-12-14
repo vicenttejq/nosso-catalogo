@@ -1,7 +1,7 @@
 {
   "name": "Nosso Cinema — Filmes & Séries",
   "short_name": "Nosso Cinema",
-  "description": "Catálogo visual de filmes e séries do casal: fila para ver, sorteio de noite de cinema, sugestões e histórico.",
+  "description": "Catálogo visual de filmes e séries da família: fila para ver, sorteio de noite de cinema, sugestões e histórico.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

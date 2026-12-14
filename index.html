@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Nosso Cinema — Filmes &amp; Séries</title>
-  <meta name="description" content="Catálogo visual de filmes e séries do casal: fila para ver, sorteio de noite de cinema, sugestões e histórico." />
+  <meta name="description" content="Catálogo visual de filmes e séries da família: fila para ver, sorteio de noite de cinema, sugestões e histórico." />
   <meta name="theme-color" content="#08090e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1328,7 +1328,7 @@
 
           <div class="couple-box">
             <div class="couple-row">
-              <strong style="font-size:13px;">Controle do Casal</strong>
+              <strong style="font-size:13px;">Controle da Família</strong>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 <button class="btn btn-sm" id="detailToggleFav" type="button">♡ Favoritar</button>
                 <button class="btn btn-sm" id="detailToggleWatched" type="button">✓ Assistido</button>
@@ -1359,7 +1359,7 @@
             </div>
 
             <div>
-              <div class="detail-label">Anotações do casal</div>
+              <div class="detail-label">Anotações da família</div>
               <textarea class="field-textarea" id="detailNoteEdit" placeholder="O que acharam, em qual episódio pararam..."></textarea>
             </div>
 
@@ -1421,9 +1421,10 @@
           <div class="form-field">
             <label for="fWho">Quem sugeriu?</label>
             <select id="fWho" class="field-select">
-              <option value="Ela">Ela</option>
-              <option value="Ele">Ele</option>
-              <option value="Casal">Nós dois</option>
+              <option value="Vicentte">Vicentte</option>
+              <option value="Aline">Aline</option>
+              <option value="Victoria">Victoria</option>
+              <option value="Verônica">Verônica</option>
             </select>
           </div>
           <div class="form-field">
@@ -1483,14 +1484,14 @@
 
         <div class="info-box">
           <strong>☁️ Sincronização em tempo real com Google Sheets (opcional, 100% grátis):</strong><br/>
-          Cole abaixo a URL do seu <strong>Google Apps Script</strong> (arquivo <code>apps-script.gs</code>) para que sugestões, favoritos, notas e assistidos fiquem sincronizados nos dois celulares e na planilha!
+          Cole abaixo a URL do seu <strong>Google Apps Script</strong> (arquivo <code>apps-script.gs</code>) para que sugestões, favoritos, notas e assistidos fiquem sincronizados nos celulares da família e na planilha!
           <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
             <input type="url" id="syncUrlInput" class="field-input" style="flex:1; min-width:200px;" placeholder="https://script.google.com/macros/s/.../exec" />
             <button class="btn btn-primary btn-sm" id="btnSaveSyncUrl" type="button">Conectar</button>
           </div>
           <div id="syncConnectedActions" style="display:none; gap:8px; margin-top:8px; flex-wrap:wrap;">
             <button class="btn btn-sm" id="btnSyncNow" type="button">↻ Sincronizar agora</button>
-            <button class="btn btn-sm" id="btnCopyShareSyncLink" type="button">🔗 Copiar link sincronizado p/ ela</button>
+            <button class="btn btn-sm" id="btnCopyShareSyncLink" type="button">🔗 Copiar link sincronizado</button>
             <button class="btn btn-ghost btn-sm" id="btnDisconnectSync" type="button" style="color:#fca5a5;">Desconectar</button>
           </div>
         </div>
@@ -2608,7 +2609,10 @@
       document.getElementById("fTitle").value = item.title || "";
       document.getElementById("fCategory").value = item.category || "movies";
       document.getElementById("fVerCom").value = item.verCom || "Juntos";
-      document.getElementById("fWho").value = item.suggestedBy || "Ela";
+      const familyOptions = ["Vicentte", "Aline", "Victoria", "Verônica"];
+      const legacyMap = { "Ele": "Vicentte", "Ela": "Aline", "Casal": "Vicentte" };
+      const mappedWho = legacyMap[item.suggestedBy] || item.suggestedBy;
+      document.getElementById("fWho").value = familyOptions.includes(mappedWho) ? mappedWho : "Vicentte";
       document.getElementById("fImdb").value = (item.imdb !== null && item.imdb !== undefined) ? item.imdb : "";
       document.getElementById("fDuracao").value = item.duracao || "";
       document.getElementById("fOndeVer").value = item.ondeVer || "";
@@ -2748,7 +2752,7 @@
         ? `✓ "${title}" sincronizado na planilha!`
         : `✓ "${title}" adicionado à lista!`;
       document.getElementById("suggestSuccessDesc").textContent = synced
-        ? "Já aparece automaticamente nos dois celulares e na aba 'Para ver' da planilha."
+        ? "Já aparece automaticamente nos celulares da família e na aba 'Para ver' da planilha."
         : "Ficou salvo neste aparelho. Quer mandar pelo WhatsApp para incluir na lista principal?";
       document.getElementById("suggestForm").style.display = "none";
       document.getElementById("suggestSuccessBox").style.display = "flex";
